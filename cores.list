@@ -1,0 +1,14 @@
+# The cores this repository builds, one per line:
+#
+#   id  folder  make-folder  name...
+#
+# id           the core's name: the build makes <id>_libretro.so (.dll on Windows) and the release asset is
+#              <id>_libretro-<platform>.<so|dll>.
+# folder       the core's source, a submodule under cores/.
+# make-folder  where its libretro Makefile is, inside folder ("." for the top).
+# name         what a menu shows for it (the rest of the line).
+#
+# To add a core: git submodule add https://github.com/libretro/<core> cores/<core>, then a line here.
+
+snes9x   snes9x   libretro   Snes9x
+bsnes    bsnes    .          bsnes

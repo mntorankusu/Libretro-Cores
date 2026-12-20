@@ -1,0 +1,105 @@
+# Builds every core in cores.list for the four platforms.
+#
+# A push or pull request only builds (the cores are kept as the run's artifacts for a week).
+# "Run workflow" on the Actions tab builds and then publishes a release: the cores plus cores.txt (scripts/make-core-index.py).
+# The newest release is always at https://github.com/<owner>/<repo>/releases/latest/download/<file>.
+name: Cores
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      cores: ${{ steps.list.outputs.cores }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          cores=$(awk '!/^#/ && NF >= 3 { printf "%s\"%s\"", (n++ ? "," : ""), $1 }' cores.list)
+          echo "cores=[$cores]" >> "$GITHUB_OUTPUT"
+          echo "Cores: [$cores]"
+
+  build:
+    needs: list
+    runs-on: ubuntu-latest
+    # Ubuntu 22.04's glibc (2.35) is the oldest a Linux core then needs, so the cores load on older systems too.
+    container: ubuntu:22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ${{ fromJSON(needs.list.outputs.cores) }}
+        platform: [linux-x64, linux-arm64, linux-arm32, windows-x64]
+    name: ${{ matrix.core }} ${{ matrix.platform }}
+    steps:
+      - name: Compilers
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            ca-certificates git make file bc python3 \
+            gcc g++ \
+            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
+            gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
+            gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Build
+        run: scripts/build-core.sh "${{ matrix.core }}" "${{ matrix.platform }}" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-${{ matrix.core }}-${{ matrix.platform }}
+          path: dist/*
+          retention-days: 7
+          if-no-files-found: error
+
+  release:
+    needs: [list, build]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: core-*
+          path: dist
+          merge-multiple: true
+      - name: cores.txt
+        run: |
+          awk '!/^#/ && NF >= 4 { id = $1; $1 = $2 = $3 = ""; sub(/^ +/, ""); print id, $0 }' cores.list > "$RUNNER_TEMP/names.txt"
+          python3 scripts/make-core-index.py dist --names "$RUNNER_TEMP/names.txt"
+          want=$(( $(awk '!/^#/ && NF >= 3' cores.list | wc -l) * 4 ))
+          have=$(grep -vc '^#' dist/cores.txt)
+          cat dist/cores.txt
+          if [ "$have" -ne "$want" ]; then
+            echo "cores.txt lists $have cores, $want were built" >&2
+            exit 1
+          fi
+      - name: Release notes
+        run: |
+          {
+            echo "Built from $GITHUB_SHA. Each core is its upstream source at the commit below, under that core's own license."
+            echo
+            awk '!/^#/ && NF >= 4 { print $1, $2 }' cores.list | while read -r id folder; do
+              url=$(git config -f .gitmodules "submodule.cores/$folder.url")
+              commit=$(git ls-tree HEAD "cores/$folder" | awk '{ print $3 }')
+              echo "- $id: ${url%.git}/tree/$commit"
+            done
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(date -u +%Y-%m-%d)-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Cores $tag" --notes-file "$RUNNER_TEMP/notes.md" --latest
