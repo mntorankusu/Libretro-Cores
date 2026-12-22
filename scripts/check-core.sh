@@ -2,7 +2,7 @@
 # Checks that a built core loads on a plain system of its platform: it must be the right kind of file, and it may only
 # need libraries that such a system always has (on Windows, no MinGW runtime DLLs beside it). On Linux the OpenGL
 # libraries (libGL, libEGL, libGLESv2, libOpenGL) count as always there, since a system that shows a picture has them,
-# and so does zlib (libz), which every Linux system has.
+# and so do zlib (libz), which every Linux system has, and glibc's own libmvec.
 #
 #   scripts/check-core.sh FILE PLATFORM
 set -euo pipefail
@@ -38,7 +38,7 @@ else
         echo "$file: does not export retro_run" >&2
         exit 1
     fi
-    bad=$(grep -vE '^(libc|libm|libdl|libpthread|librt|libstdc\+\+|libgcc_s|ld-linux[^ ]*|libGL|libEGL|libGLESv2|libOpenGL|libz)\.so' <<< "$needs" || true)
+    bad=$(grep -vE '^(libc|libm|libdl|libpthread|librt|libstdc\+\+|libgcc_s|ld-linux[^ ]*|libmvec|libGL|libEGL|libGLESv2|libOpenGL|libz)\.so' <<< "$needs" || true)
     glibc=$(readelf -V -W "$file" | grep -oE 'GLIBC_[0-9.]+' | sort -t. -k2,2n -k3,3n -u | tail -1)
 fi
 

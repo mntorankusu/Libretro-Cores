@@ -36,8 +36,14 @@ def main():
             if len(p) >= 3 and not p[0].startswith("#"):
                 ids.append(p[0])
 
-    published, left_out = [], []
+    published, left_out, not_tried = [], [], []
     for core_id in ids:
+        tried = [plat for plat in PLATFORMS
+                 if os.path.exists(os.path.join(args.results, f"{core_id}_{plat}.txt"))
+                 or os.path.exists(os.path.join(args.dist, f"{core_id}_libretro-{plat}.{EXT.get(plat, 'so')}"))]
+        if not tried:
+            not_tried.append(core_id)
+            continue
         reasons = {}
         for plat in PLATFORMS:
             asset = os.path.join(args.dist, f"{core_id}_libretro-{plat}.{EXT.get(plat, 'so')}")
@@ -65,7 +71,9 @@ def main():
     subprocess.run(index, check=True)
 
     with open(args.report, "w", encoding="utf-8", newline="\n") as f:
-        f.write(f"{len(published)} of {len(ids)} cores built for all four platforms and are published.\n\n")
+        f.write(f"{len(published)} of {len(ids) - len(not_tried)} cores built for all four platforms and are published.\n\n")
+        if not_tried:
+            f.write(f"{len(not_tried)} cores in cores.list were not built by this run: {', '.join(not_tried)}.\n\n")
         if left_out:
             f.write(f"## Left out ({len(left_out)})\n\n")
             f.write("A core is left out when any platform failed; the first error line of each failed build is below.\n\n")
@@ -75,7 +83,7 @@ def main():
                     f.write(f"  - {plat}: `{why[:300].replace('`', chr(39))}`\n")
             f.write("\n")
         f.write("## Published\n\n" + (", ".join(published) or "none") + "\n")
-    print(f"{len(published)} published, {len(left_out)} left out; report in {args.report}")
+    print(f"{len(published)} published, {len(left_out)} left out, {len(not_tried)} not built; report in {args.report}")
 
 
 if __name__ == "__main__":

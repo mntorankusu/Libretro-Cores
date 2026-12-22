@@ -51,9 +51,11 @@ case "$target" in
     windows-x64) prefix=x86_64-w64-mingw32-;   cc=${prefix}gcc-posix;          cxx=${prefix}g++-posix;          make_platform=win;  ext=dll ;;
     *) echo "unknown platform $target" >&2; exit 1 ;;
 esac
-# Windows cores carry their own C and C++ runtime and winpthreads, so no MinGW DLL has to sit beside them.
+# Windows cores carry their own C and C++ runtime and winpthreads, so no MinGW DLL has to sit beside them. libretro's own
+# Windows builds run in MSYS2's MINGW64 shell, and many libretro Makefiles look at MSYSTEM for their 64-bit Windows settings.
 if [ "$target" = windows-x64 ]; then
     export LDFLAGS="${LDFLAGS:-} -static-libgcc -static-libstdc++ -static"
+    export MSYSTEM=MINGW64
 fi
 
 stamp=$(mktemp)

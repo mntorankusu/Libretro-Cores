@@ -21,6 +21,10 @@ on:
         description: Only these cores (ids separated by spaces; empty for all)
         type: string
         default: ""
+      reuse_run:
+        description: Also take the cores an earlier run built (its run id), for the cores this run does not build again
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -141,6 +145,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: github.event.inputs.reuse_run != ''
+        with:
+          pattern: core-*
+          path: earlier
+          merge-multiple: true
+          run-id: ${{ github.event.inputs.reuse_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
         with:
           pattern: core-*
           path: all
@@ -148,8 +160,18 @@ jobs:
       - name: cores.txt and build-report.md
         run: |
           mkdir -p dist results
-          find all -maxdepth 2 -name '*_libretro-*' -exec mv {} dist/ \;
-          [ -d all/results ] && mv all/results/* results/ || true
+          # An earlier run's cores first; for every core this run built again, its own results replace them.
+          if [ -d earlier ]; then
+            rebuilt=" $(ls all/results 2>/dev/null | sed -E 's/_(linux-x64|linux-arm64|linux-arm32|windows-x64)\.txt$//' | sort -u | tr '\n' ' ') "
+            for r in earlier/results/*.txt; do
+              id=$(basename "$r" | sed -E 's/_(linux-x64|linux-arm64|linux-arm32|windows-x64)\.txt$//')
+              case "$rebuilt" in *" $id "*) continue ;; esac
+              cp "$r" results/
+              cp earlier/dist/${id}_libretro-* dist/ 2>/dev/null || true
+            done
+          fi
+          find all -maxdepth 2 -name '*_libretro-*' -exec mv -f {} dist/ \;
+          [ -d all/results ] && mv -f all/results/* results/ || true
           awk '!/^#/ && NF >= 4 { id = $1; $1 = $2 = $3 = ""; sub(/^ +/, ""); print id, $0 }' cores.list > "$RUNNER_TEMP/names.txt"
           python3 scripts/sort-results.py dist results --names "$RUNNER_TEMP/names.txt" --report dist/build-report.md
           cat dist/build-report.md >> "$GITHUB_STEP_SUMMARY"
