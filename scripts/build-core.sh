@@ -50,14 +50,25 @@ fi
 
 # The core's extra arguments for this platform: every cores.args line for the id whose platform field is * or names it.
 # @CXX@ in one stands for this platform's C++ compiler.
+# GCC_VERSION=<n> is not passed on: it builds the core with GCC <n> (linux platforms only) instead of the default.
 args=()
+gcc_version=
 while read -r a; do
-    [ -n "$a" ] && args+=("${a//@CXX@/$cxx}")
+    case "$a" in
+        GCC_VERSION=*) gcc_version=${a#GCC_VERSION=} ;;
+        ?*)            args+=("$a") ;;
+    esac
 done < <(awk -v id="$id" -v t="$target" '
     $1 == id && $1 !~ /^#/ {
         n = split($2, p, ",")
         for (i = 1; i <= n; i++) if (p[i] == "*" || p[i] == t) { for (j = 3; j <= NF; j++) print $j; break }
     }' "$root/cores.args")
+
+if [ -n "$gcc_version" ] && [ "$target" != windows-x64 ]; then
+    cc=${prefix}gcc-$gcc_version
+    cxx=${prefix}g++-$gcc_version
+fi
+args=("${args[@]/@CXX@/$cxx}")
 
 stamp=$(mktemp)
 fake=$(mktemp -d)

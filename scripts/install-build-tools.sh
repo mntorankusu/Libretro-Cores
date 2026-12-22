@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs what scripts/build-core.sh needs on Ubuntu 22.04 (x86-64), as root: the compilers for the four platforms,
+# Installs what scripts/build-core.sh needs on Ubuntu 22.04 (x86-64), as root: the compilers for the four platforms
+# (GCC 11, and GCC 12 for the Linux cores that need it),
 # CMake and the usual build tools, and the OpenGL and zlib headers and libraries for x86-64, arm64 and armhf (the ARM
 # ones from Ubuntu's ports archive). The cores workflow runs it in an ubuntu:22.04 container.
 set -euo pipefail
@@ -23,9 +24,9 @@ done
 dev="libgl-dev libegl-dev libgles-dev libglu1-mesa-dev libvulkan-dev zlib1g-dev"
 pkgs="ca-certificates git make file bc python3 curl wget xz-utils zip unzip xxd patch
       python3-pip ninja-build pkg-config nasm yasm autoconf automake libtool gettext glslang-tools
-      gcc g++
-      gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
-      gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
+      gcc g++ gcc-12 g++-12
+      gcc-aarch64-linux-gnu g++-aarch64-linux-gnu gcc-12-aarch64-linux-gnu g++-12-aarch64-linux-gnu
+      gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf gcc-12-arm-linux-gnueabihf g++-12-arm-linux-gnueabihf
       gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64"
 for p in $dev; do
     pkgs="$pkgs $p $p:arm64 $p:armhf"

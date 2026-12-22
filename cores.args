@@ -79,3 +79,6 @@ yaps2                      *                                             -DENABL
 hatari                     *                                             -DENABLE_LIBRETRO=ON -DENABLE_HATARI=OFF
 mgba                       *                                             -DBUILD_LIBRETRO=ON -DBUILD_QT=OFF -DBUILD_SDL=OFF -DBUILD_SHARED=OFF -DBUILD_STATIC=OFF -DBUILD_GL=OFF -DBUILD_GLES2=OFF -DBUILD_GLES3=OFF -DUSE_FFMPEG=OFF -DUSE_PNG=OFF -DUSE_LIBZIP=OFF -DUSE_MINIZIP=OFF -DUSE_SQLITE3=OFF -DUSE_ELF=OFF -DUSE_LUA=OFF -DUSE_EDITLINE=OFF -DUSE_EPOXY=OFF -DUSE_DISCORD_RPC=OFF -DUSE_LZMA=OFF -DUSE_JSON_C=OFF
 picodrive                  linux-arm32                                   use_cyclone=0
+ppsspp                     linux-arm64                                   TARGET_ARCH=arm64
+ppsspp                     linux-arm32                                   TARGET_ARCH=arm
+dolphin                    *                                             GCC_VERSION=12

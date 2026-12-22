@@ -121,8 +121,8 @@ jobs:
               else
                 # The first line that says what went wrong: a compiler or linker error before anything vaguer.
                 why=
-                for pat in 'fatal error|multiple definition|error:|CMake Error|undefined reference|cannot find -l|No rule to make' \
-                           'needs libraries|is not "|\*\*\* .*Stop|did not make|does not export|empty \(|Error [0-9]|not found|No such file'; do
+                for pat in 'needs libraries|fatal error|multiple definition|error:|CMake Error|undefined reference|cannot find -l|No rule to make' \
+                           'is not "|\*\*\* .*Stop|did not make|does not export|empty \(|Error [0-9]|not found|No such file'; do
                   why=$(grep -m1 -E "$pat" "$log" | sed 's/^[[:space:]]*//' | cut -c1-300 || true)
                   if [ -n "$why" ]; then break; fi
                 done
