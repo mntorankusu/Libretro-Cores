@@ -5,7 +5,9 @@
 #
 # PLATFORM is linux-x64, linux-arm64, linux-arm32 or windows-x64. Every platform is built on an x86-64 Linux machine:
 # linux-x64 with the machine's own gcc, the others with the cross compilers named below (Debian/Ubuntu packages
-# g++-aarch64-linux-gnu, g++-arm-linux-gnueabihf and g++-mingw-w64-x86-64). JOBS sets make's -j (default: all CPUs).
+# g++-aarch64-linux-gnu, g++-arm-linux-gnueabihf and g++-mingw-w64-x86-64; Windows uses MinGW's posix-thread compilers).
+# A core whose make-folder is "cmake" is built with CMake (package cmake) from the top of its source.
+# Extra make or CMake arguments for a core come from cores.args. JOBS sets the build's -j (default: all CPUs).
 set -euo pipefail
 
 if [ $# -ne 3 ]; then
@@ -17,43 +19,105 @@ target=$2
 outdir=$3
 root=$(cd "$(dirname "$0")/.." && pwd)
 jobs=${JOBS:-$(nproc)}
+mkdir -p "$outdir"
+outdir=$(cd "$outdir" && pwd)
 
 line=$(awk -v id="$id" '$1 == id && $1 !~ /^#/ { print; exit }' "$root/cores.list")
 if [ -z "$line" ]; then
     echo "$id is not in cores.list" >&2
     exit 1
 fi
-read -r _ folder make_folder _ <<< "$line"
-src="$root/cores/$folder/$make_folder"
-if [ ! -f "$src/Makefile" ]; then
-    echo "no Makefile in cores/$folder/$make_folder (git submodule update --init?)" >&2
+read -r _ folder make_spec _ <<< "$line"
+top="$root/cores/$folder"
+if [ -z "$(ls -A "$top" 2>/dev/null)" ]; then
+    echo "cores/$folder is empty (git submodule update --init --recursive cores/$folder?)" >&2
     exit 1
 fi
+
+# The core's extra arguments for this platform: every cores.args line for the id whose platform field is * or names it.
+args=()
+while read -r a; do
+    [ -n "$a" ] && args+=("$a")
+done < <(awk -v id="$id" -v t="$target" '
+    $1 == id && $1 !~ /^#/ {
+        n = split($2, p, ",")
+        for (i = 1; i <= n; i++) if (p[i] == "*" || p[i] == t) { for (j = 3; j <= NF; j++) print $j; break }
+    }' "$root/cores.args")
 
 case "$target" in
-    linux-x64)   prefix="";                    make_platform=unix; ext=so ;;
-    linux-arm64) prefix=aarch64-linux-gnu-;    make_platform=unix; ext=so ;;
-    linux-arm32) prefix=arm-linux-gnueabihf-;  make_platform=unix; ext=so ;;
-    windows-x64) prefix=x86_64-w64-mingw32-;   make_platform=win;  ext=dll ;;
+    linux-x64)   prefix="";                    cc=gcc;                         cxx=g++;                         make_platform=unix; ext=so ;;
+    linux-arm64) prefix=aarch64-linux-gnu-;    cc=${prefix}gcc;                cxx=${prefix}g++;                make_platform=unix; ext=so ;;
+    linux-arm32) prefix=arm-linux-gnueabihf-;  cc=${prefix}gcc;                cxx=${prefix}g++;                make_platform=unix; ext=so ;;
+    windows-x64) prefix=x86_64-w64-mingw32-;   cc=${prefix}gcc-posix;          cxx=${prefix}g++-posix;          make_platform=win;  ext=dll ;;
     *) echo "unknown platform $target" >&2; exit 1 ;;
 esac
-
-# A clean tree first, so objects from another platform never end up in this one.
-make -C "$src" platform="$make_platform" clean > /dev/null 2>&1 || true
-make -C "$src" -j"$jobs" \
-    platform="$make_platform" \
-    CC="${prefix}gcc" CXX="${prefix}g++" AR="${prefix}ar" \
-    STRIP="${prefix}strip"
-
-built="$src/${id}_libretro.$ext"
-if [ ! -f "$built" ]; then
-    echo "the build did not make ${id}_libretro.$ext in cores/$folder/$make_folder" >&2
-    exit 1
+# Windows cores carry their own C and C++ runtime and winpthreads, so no MinGW DLL has to sit beside them.
+if [ "$target" = windows-x64 ]; then
+    export LDFLAGS="${LDFLAGS:-} -static-libgcc -static-libstdc++ -static"
 fi
-mkdir -p "$outdir"
+
+stamp=$(mktemp)
+trap 'rm -f "$stamp"' EXIT
+sleep 1
+
+if [ "$make_spec" = cmake ]; then
+    build="$top/build-$target"
+    rm -rf "$build"
+    cmake_args=(-S "$top" -B "$build" -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
+                -DCMAKE_C_COMPILER="$cc" -DCMAKE_CXX_COMPILER="$cxx")
+    case "$target" in
+        linux-arm64|linux-arm32)
+            triple=${prefix%-}
+            proc=$([ "$target" = linux-arm64 ] && echo aarch64 || echo armv7l)
+            cmake_args+=(-DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR="$proc" -DCMAKE_LIBRARY_ARCHITECTURE="$triple"
+                         -DCMAKE_FIND_ROOT_PATH="/usr/$triple" -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER)
+            export PKG_CONFIG_LIBDIR="/usr/lib/$triple/pkgconfig:/usr/share/pkgconfig"
+            ;;
+        windows-x64)
+            cmake_args+=(-DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=AMD64 -DCMAKE_RC_COMPILER="${prefix}windres"
+                         -DCMAKE_FIND_ROOT_PATH=/usr/x86_64-w64-mingw32 -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER
+                         -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY
+                         -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS" -DCMAKE_MODULE_LINKER_FLAGS="$LDFLAGS")
+            ;;
+    esac
+    cmake "${cmake_args[@]}" ${args[@]+"${args[@]}"}
+    cmake --build "$build" -j"$jobs"
+    search="$build"
+else
+    make_dir=${make_spec%%:*}
+    makefile=
+    [ "$make_spec" != "$make_dir" ] && makefile=${make_spec#*:}
+    src="$top/$make_dir"
+    make_cmd=(make -C "$src")
+    [ -n "$makefile" ] && make_cmd+=(-f "$makefile")
+    if [ -z "$makefile" ] && [ ! -f "$src/Makefile" ] && [ ! -f "$src/makefile" ] && [ ! -f "$src/GNUmakefile" ]; then
+        echo "no Makefile in cores/$folder/$make_dir" >&2
+        exit 1
+    fi
+    "${make_cmd[@]}" platform="$make_platform" clean > /dev/null 2>&1 || true
+    "${make_cmd[@]}" -j"$jobs" \
+        platform="$make_platform" \
+        CC="$cc" CXX="$cxx" AR="${prefix}ar" STRIP="${prefix}strip" \
+        ${args[@]+"${args[@]}"}
+    search="$top"
+fi
+
+# The core the build made: <id>_libretro.<ext> (CMake may put "lib" in front), else the one *_libretro.<ext> it made.
+built=$(find "$search" -type f \( -name "${id}_libretro.$ext" -o -name "lib${id}_libretro.$ext" \) -newer "$stamp" | head -1)
+if [ -z "$built" ]; then
+    made=$(find "$search" -type f -name "*_libretro.$ext" -newer "$stamp")
+    if [ "$(grep -c . <<< "$made")" = 1 ]; then
+        built=$made
+    else
+        echo "the build did not make ${id}_libretro.$ext in cores/$folder${made:+ (it made: $(echo $made))}" >&2
+        exit 1
+    fi
+fi
 out="$outdir/${id}_libretro-$target.$ext"
 cp "$built" "$out"
 "${prefix}strip" --strip-unneeded "$out"
-make -C "$src" platform="$make_platform" clean > /dev/null 2>&1 || true
+if [ "$make_spec" != cmake ]; then
+    "${make_cmd[@]}" platform="$make_platform" clean > /dev/null 2>&1 || true
+fi
 
 "$root/scripts/check-core.sh" "$out" "$target"

@@ -12,35 +12,36 @@ downloader can read.
 
 ## The cores
 
-`cores.list` names them, and each one's source is a git submodule under `cores/`, pinned to one upstream commit:
+`cores.list` names them: Snes9x and bsnes, and every core in libretro-super's Linux x86-64 recipe (185 more, December 2026).
+Each one's source is a git submodule under `cores/`, pinned to one upstream commit (cores from one source share its submodule).
+`cores.args` holds the extra make or CMake arguments some cores need, per platform.
 
-| id       | Name   | Source |
-|----------|--------|--------|
-| `snes9x` | Snes9x | [libretro/snes9x](https://github.com/libretro/snes9x) |
-| `bsnes`  | bsnes  | [libretro/bsnes](https://github.com/libretro/bsnes) |
+A release has every core that built for all four platforms; the others are left out, and the release's `build-report.md`
+says which platform failed for each and why. Each core keeps its upstream license, and a release's notes link the exact
+source commit of every core in it.
 
-Each core keeps its upstream license (Snes9x: its own non-commercial license; bsnes: GPLv3). A release's notes link the exact source
-commit of every core in it.
-
-To add a core: `git submodule add https://github.com/libretro/<core> cores/<core>`, then a line in `cores.list`. To move a core to a
-newer upstream commit: `git -C cores/<core> pull origin HEAD` (or check out the commit you want) and commit the submodule.
+To add a core: `git submodule add https://github.com/<owner>/<repo> cores/<folder>`, then a line in `cores.list` (and in
+`cores.args` if it needs arguments). To move a core to a newer upstream commit: `git -C cores/<folder> pull origin HEAD` (or
+check out the commit you want) and commit the submodule.
 
 ## Building
 
-`.github/workflows/cores.yml` builds every core for every platform. A push or pull request only builds; the cores stay as the run's
-artifacts for a week. **Run workflow** on the Actions tab builds and then publishes a release named after the date and run number.
+`.github/workflows/cores.yml` builds every core for every platform (one job per core, or per core and platform for the biggest).
+A push or pull request only builds; the cores and `build-report.md` stay as the run's artifacts for a week. **Run workflow** on
+the Actions tab builds and then publishes a release named after the date and run number; it can also build only some cores, or
+skip the release.
 
 The newest release is always at `https://github.com/mntorankusu/Libretro-Cores/releases/latest/download/<file>`.
 
-On an x86-64 Debian or Ubuntu machine with `g++-aarch64-linux-gnu`, `g++-arm-linux-gnueabihf` and `g++-mingw-w64-x86-64`:
+On an x86-64 Ubuntu 22.04 machine (or container), `scripts/install-build-tools.sh` installs the compilers and libraries, then:
 
 ```
-git submodule update --init
+git submodule update --init --recursive cores/snes9x
 scripts/build-core.sh snes9x linux-arm64 dist
 ```
 
 `scripts/check-core.sh` runs after each build: the file must be the platform's kind, export the libretro functions, and need only
-libraries a plain system has.
+libraries a plain system has (on Linux that includes OpenGL and zlib; on Windows, no MinGW runtime DLLs).
 
 ## cores.txt
 

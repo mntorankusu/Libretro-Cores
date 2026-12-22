@@ -1,0 +1,77 @@
+# Extra arguments for a core's build, one line per core and set of platforms:
+#
+#   id  platforms  args...
+#
+# platforms  "*" for every platform, or a comma-separated list (linux-x64,linux-arm64,linux-arm32,windows-x64).
+# args       make variables (NAME=value) or make targets for a Makefile core; -D options for a CMake core. They come after
+#            the ones scripts/build-core.sh sets, so they win. Every line whose platforms match is used.
+#
+# Taken from libretro-super's Linux x86-64 recipe, with its x86-only options changed for the other platforms
+# (WITH_DYNAREC=x86_64 becomes aarch64 or arm, USE_X64_DRC only on x86-64, PTR64 not on 32-bit ARM) and the 32-bit ARM
+# options of its armhf recipe where it has them.
+
+applewin                   *                                             -DBUILD_LIBRETRO=ON
+boom3_xp                   *                                             D3XP=ON
+bsnes2014_accuracy         *                                             profile=accuracy
+bsnes2014_balanced         *                                             profile=balanced
+bsnes2014_performance      *                                             profile=performance
+bsnes_hd_beta              linux-x64,linux-arm64,linux-arm32             target=libretro binary=library local=false platform=linux
+bsnes_hd_beta              windows-x64                                   target=libretro binary=library local=false platform=windows
+bsnes_mercury_accuracy     *                                             profile=accuracy
+bsnes_mercury_balanced     *                                             profile=balanced
+bsnes_mercury_performance  *                                             profile=performance
+cdi2015                    linux-x64,linux-arm64,windows-x64             PTR64=1 SUBTARGET=cdi
+cdi2015                    linux-arm32                                   SUBTARGET=cdi
+citra_canary               *                                             -DENABLE_LIBRETRO=1 -DLIBRETRO_STATIC=1 -DENABLE_SDL2=0 -DENABLE_QT=0 -DCMAKE_BUILD_TYPE=Release -DENABLE_WEB_SERVICE=0
+dirksimple                 *                                             -DDIRKSIMPLE_SDL=OFF
+dolphin                    *                                             -DLIBRETRO=ON -DLIBRETRO_STATIC=1 -DENABLE_QT=0 -DCMAKE_BUILD_TYPE=Release -DENABLE_ANALYTICS=OFF -DENABLE_LTO=ON
+dosbox_core                linux-x64                                     download_github_linux64
+dosbox_core                linux-arm32                                   download_github_armhf
+dosbox_core                windows-x64                                   download_github_windows_x64
+dosbox_svn                 linux-x64                                     WITH_DYNAREC=x86_64
+dosbox_svn                 linux-arm64                                   WITH_DYNAREC=aarch64
+dosbox_svn                 linux-arm32                                   target=arm WITH_FAKE_SDL=1
+fbneo                      linux-x64,windows-x64                         USE_X64_DRC=1
+flycast                    *                                             -DLIBRETRO=ON -DCMAKE_POSITION_INDEPENDENT_CODE=TRUE -DCMAKE_BUILD_TYPE=Release
+hbmame                     linux-x64,linux-arm64,windows-x64             PTR64=1
+higan_sfc                  *                                             compiler=g++ target=libretro binary=library
+higan_sfc_balanced         *                                             compiler=g++ target=libretro binary=library
+ishiiruka                  *                                             -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release
+mame                       linux-x64,linux-arm64,windows-x64             PTR64=1
+mame2010                   linux-x64,linux-arm64,windows-x64             VRENDER=soft PTR64=1
+mame2010                   linux-arm32                                   VRENDER=soft
+mame2015                   linux-x64,linux-arm64,windows-x64             PTR64=1 TARGET=mame
+mame2015                   linux-arm32                                   TARGET=mame
+mame2016                   linux-x64,linux-arm64,windows-x64             PTR64=1
+mednafen_psx               *                                             HAVE_LIGHTREC=1
+mednafen_psx_hw            linux-x64,linux-arm64,windows-x64             HAVE_HW=1 HAVE_LIGHTREC=1
+mednafen_psx_hw            linux-arm32                                   HAVE_LIGHTREC=1 HAVE_HW=1
+mess2015                   linux-x64,linux-arm64,windows-x64             PTR64=1 TARGET=mess
+mess2015                   linux-arm32                                   TARGET=mess
+mgba_splitscreen           *                                             -DLIBMGBA_ONLY=ON -DBUILD_LIBRETRO_SPLITSCREEN=ON
+mupen64plus_next           linux-x64,windows-x64                         WITH_DYNAREC=x86_64 HAVE_PARALLEL_RDP=1 HAVE_PARALLEL_RSP=1 HAVE_THR_AL=1 HAVE_LLE=1
+mupen64plus_next           linux-arm64                                   WITH_DYNAREC=aarch64 HAVE_PARALLEL_RDP=1 HAVE_PARALLEL_RSP=1 HAVE_THR_AL=1 HAVE_LLE=1
+mupen64plus_next           linux-arm32                                   WITH_DYNAREC=arm HAVE_PARALLEL_RDP=1 HAVE_PARALLEL_RSP=1 HAVE_THR_AL=1 HAVE_LLE=1
+parallel_n64               linux-x64,windows-x64                         WITH_DYNAREC=x86_64 HAVE_PARALLEL=1 HAVE_PARALLEL_RSP=1 HAVE_THR_AL=1
+parallel_n64               linux-arm64                                   WITH_DYNAREC=aarch64 HAVE_PARALLEL=1 HAVE_PARALLEL_RSP=1 HAVE_THR_AL=1
+parallel_n64               linux-arm32                                   WITH_DYNAREC=arm
+pcsx_rearmed               *                                             DYNAREC=lightrec
+play                       linux-x64,linux-arm64,windows-x64             -DBUILD_LIBRETRO_CORE=yes -DBUILD_PLAY=off -DBUILD_TESTS=no -DENABLE_AMAZON_S3=no -DCMAKE_BUILD_TYPE=Release
+play                       linux-arm32                                   -DBUILD_LIBRETRO_CORE=yes -DBUILD_PLAY=off -DBUILD_TESTS=no -DENABLE_AMAZON_S3=no -DUSE_GLES=yes -DCMAKE_BUILD_TYPE=Release
+sm2                        *                                             -DSM2_BUILD_STANDALONE=OFF -DSM2_BUILD_TESTS=OFF -DSM2_BUILD_HEADLESS=OFF -DSM2_BUILD_LIBRETRO=ON -DSM2_LIBRETRO_VULKAN=OFF -DSM2_LIBRETRO_OPENGL=OFF -DCMAKE_BUILD_TYPE=Release
+snes9x2005_plus            *                                             USE_BLARGG_APU=1
+swanstation                *                                             -DCMAKE_BUILD_TYPE=Release -DBUILD_LIBRETRO_CORE=ON
+thepowdertoy               *                                             -DCMAKE_BUILD_TYPE=Release
+tic80                      *                                             -DBUILD_PLAYER=OFF -DBUILD_SOKOL=OFF -DBUILD_SDL=OFF -DBUILD_DEMO_CARTS=OFF -DBUILD_LIBRETRO=ON
+trident                    *                                             -DBUILD_LIBRETRO_CORE=ON -DUSE_LIBRETRO_AUDIO=ON -DENABLE_USER_BUILD=ON -DENABLE_VULKAN=OFF -DENABLE_LUAJIT=OFF -DENABLE_DISCORD_RPC=OFF -DENABLE_QT_GUI=OFF -DENABLE_OPENGL=ON -DENABLE_HTTP_SERVER=OFF -DENABLE_TESTS=OFF -DENABLE_METAL=OFF
+ume2015                    linux-x64,linux-arm64,windows-x64             PTR64=1 TARGET=ume
+ume2015                    linux-arm32                                   TARGET=ume
+vice_x128                  *                                             EMUTYPE=x128
+vice_x64sc                 *                                             EMUTYPE=x64sc
+vice_xcbm2                 *                                             EMUTYPE=xcbm2
+vice_xcbm5x0               *                                             EMUTYPE=xcbm5x0
+vice_xpet                  *                                             EMUTYPE=xpet
+vice_xplus4                *                                             EMUTYPE=xplus4
+vice_xscpu64               *                                             EMUTYPE=xscpu64
+vice_xvic                  *                                             EMUTYPE=xvic
+yaps2                      *                                             -DENABLE_LIBRETRO=ON -DENABLE_QT_UI=OFF -DENABLE_TESTS=OFF -DCMAKE_BUILD_TYPE=Release

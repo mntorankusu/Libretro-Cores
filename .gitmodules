@@ -4,3 +4,671 @@
 [submodule "cores/bsnes"]
 	path = cores/bsnes
 	url = https://github.com/libretro/bsnes
+[submodule "cores/2048"]
+	path = cores/2048
+	url = https://github.com/libretro/libretro-2048
+	branch = master
+[submodule "cores/3dengine"]
+	path = cores/3dengine
+	url = https://github.com/libretro/libretro-3dengine
+	branch = master
+[submodule "cores/81"]
+	path = cores/81
+	url = https://github.com/libretro/81-libretro
+	branch = master
+[submodule "cores/a5200"]
+	path = cores/a5200
+	url = https://github.com/libretro/a5200
+	branch = master
+[submodule "cores/applewin"]
+	path = cores/applewin
+	url = https://github.com/audetto/AppleWin
+	branch = master
+[submodule "cores/arduous"]
+	path = cores/arduous
+	url = https://github.com/libretro/arduous
+	branch = main
+[submodule "cores/atari800"]
+	path = cores/atari800
+	url = https://github.com/libretro/libretro-atari800
+	branch = master
+[submodule "cores/bk-emulator"]
+	path = cores/bk-emulator
+	url = https://github.com/libretro/bk-emulator
+	branch = master
+[submodule "cores/blastem"]
+	path = cores/blastem
+	url = https://github.com/libretro/blastem
+	branch = libretro
+[submodule "cores/bluemsx"]
+	path = cores/bluemsx
+	url = https://github.com/libretro/blueMSX-libretro
+	branch = master
+[submodule "cores/boom3"]
+	path = cores/boom3
+	url = https://github.com/libretro/boom3
+	branch = master
+[submodule "cores/bsnes2014"]
+	path = cores/bsnes2014
+	url = https://github.com/libretro/bsnes2014
+	branch = libretro
+[submodule "cores/bsnes-libretro-cplusplus98"]
+	path = cores/bsnes-libretro-cplusplus98
+	url = https://github.com/libretro/bsnes-libretro-cplusplus98
+	branch = master
+[submodule "cores/bsnes-hd"]
+	path = cores/bsnes-hd
+	url = https://github.com/DerKoun/bsnes-hd
+	branch = master
+[submodule "cores/bsnes-mercury"]
+	path = cores/bsnes-mercury
+	url = https://github.com/libretro/bsnes-mercury
+	branch = master
+[submodule "cores/cannonball"]
+	path = cores/cannonball
+	url = https://github.com/libretro/cannonball
+	branch = master
+[submodule "cores/cap32"]
+	path = cores/cap32
+	url = https://github.com/libretro/libretro-cap32
+	branch = master
+[submodule "cores/mame2015"]
+	path = cores/mame2015
+	url = https://github.com/libretro/mame2015-libretro
+	branch = master
+[submodule "cores/chailove"]
+	path = cores/chailove
+	url = https://github.com/libretro/libretro-chailove
+	branch = master
+[submodule "cores/chimerasnes"]
+	path = cores/chimerasnes
+	url = https://github.com/jamsilva/chimerasnes
+	branch = master
+[submodule "cores/citra"]
+	path = cores/citra
+	url = https://github.com/libretro/citra
+	branch = master
+[submodule "cores/citra-canary"]
+	path = cores/citra-canary
+	url = https://github.com/libretro/citra
+	branch = canary
+[submodule "cores/clownmdemu"]
+	path = cores/clownmdemu
+	url = https://github.com/Clownacy/clownmdemu-libretro
+	branch = master
+[submodule "cores/craft"]
+	path = cores/craft
+	url = https://github.com/libretro/craft
+	branch = master
+[submodule "cores/crocods"]
+	path = cores/crocods
+	url = https://github.com/libretro/libretro-crocods
+	branch = master
+[submodule "cores/daphne"]
+	path = cores/daphne
+	url = https://github.com/libretro/daphne
+	branch = master
+[submodule "cores/desmume"]
+	path = cores/desmume
+	url = https://github.com/libretro/desmume
+	branch = master
+[submodule "cores/desmume2015"]
+	path = cores/desmume2015
+	url = https://github.com/libretro/desmume2015
+	branch = master
+[submodule "cores/dice"]
+	path = cores/dice
+	url = https://github.com/mittonk/dice-libretro
+	branch = main
+[submodule "cores/dinothawr"]
+	path = cores/dinothawr
+	url = https://github.com/libretro/Dinothawr
+	branch = master
+[submodule "cores/dirksimple"]
+	path = cores/dirksimple
+	url = https://github.com/icculus/DirkSimple
+	branch = main
+[submodule "cores/dolphin"]
+	path = cores/dolphin
+	url = https://github.com/libretro/dolphin
+	branch = master
+[submodule "cores/dosbox-core"]
+	path = cores/dosbox-core
+	url = https://github.com/libretro/dosbox-core
+	branch = libretro
+[submodule "cores/dosbox-svn-libretro"]
+	path = cores/dosbox-svn-libretro
+	url = https://github.com/libretro/dosbox-svn
+	branch = libretro
+[submodule "cores/doublecherrygb"]
+	path = cores/doublecherrygb
+	url = https://github.com/TimOelrichs/doublecherryGB-libretro
+	branch = master
+[submodule "cores/player"]
+	path = cores/player
+	url = https://github.com/EasyRPG/Player
+	branch = master
+[submodule "cores/ecwolf"]
+	path = cores/ecwolf
+	url = https://github.com/libretro/ecwolf
+	branch = master
+[submodule "cores/emuscv"]
+	path = cores/emuscv
+	url = https://gitlab.com/MaaaX-EmuSCV/libretro-emuscv
+	branch = master
+[submodule "cores/fbalpha2012"]
+	path = cores/fbalpha2012
+	url = https://github.com/libretro/fbalpha2012
+	branch = master
+[submodule "cores/fbalpha2012_cps1"]
+	path = cores/fbalpha2012_cps1
+	url = https://github.com/libretro/fbalpha2012_cps1
+	branch = master
+[submodule "cores/fbalpha2012_cps2"]
+	path = cores/fbalpha2012_cps2
+	url = https://github.com/libretro/fbalpha2012_cps2
+	branch = master
+[submodule "cores/fbalpha2012_cps3"]
+	path = cores/fbalpha2012_cps3
+	url = https://github.com/libretro/fbalpha2012_cps3
+	branch = master
+[submodule "cores/fbalpha2012_neogeo"]
+	path = cores/fbalpha2012_neogeo
+	url = https://github.com/libretro/fbalpha2012_neogeo
+	branch = master
+[submodule "cores/fbneo"]
+	path = cores/fbneo
+	url = https://github.com/libretro/FBNeo
+	branch = master
+[submodule "cores/fceumm"]
+	path = cores/fceumm
+	url = https://github.com/libretro/libretro-fceumm
+	branch = master
+[submodule "cores/ffmpeg"]
+	path = cores/ffmpeg
+	url = https://github.com/libretro/FFmpeg
+	branch = master
+[submodule "cores/flycast"]
+	path = cores/flycast
+	url = https://github.com/flyinghead/flycast
+	branch = master
+[submodule "cores/fmsx"]
+	path = cores/fmsx
+	url = https://github.com/libretro/fmsx-libretro
+	branch = master
+[submodule "cores/freechaf"]
+	path = cores/freechaf
+	url = https://github.com/libretro/FreeChaF
+	branch = master
+[submodule "cores/freeintv"]
+	path = cores/freeintv
+	url = https://github.com/libretro/FreeIntv
+	branch = master
+[submodule "cores/freej2me"]
+	path = cores/freej2me
+	url = https://github.com/hex007/freej2me
+	branch = master
+[submodule "cores/frodo"]
+	path = cores/frodo
+	url = https://github.com/libretro/frodo-libretro
+	branch = master
+[submodule "cores/fuse"]
+	path = cores/fuse
+	url = https://github.com/libretro/fuse-libretro
+	branch = master
+[submodule "cores/gambatte"]
+	path = cores/gambatte
+	url = https://github.com/libretro/gambatte-libretro
+	branch = master
+[submodule "cores/gearboy"]
+	path = cores/gearboy
+	url = https://github.com/drhelius/Gearboy
+	branch = master
+[submodule "cores/gearsystem"]
+	path = cores/gearsystem
+	url = https://github.com/drhelius/Gearsystem
+	branch = master
+[submodule "cores/genesis-plus-gx"]
+	path = cores/genesis-plus-gx
+	url = https://github.com/libretro/Genesis-Plus-GX
+	branch = master
+[submodule "cores/genesis-plus-gx-wide"]
+	path = cores/genesis-plus-gx-wide
+	url = https://github.com/libretro/Genesis-Plus-GX-Wide
+	branch = main
+[submodule "cores/geolith"]
+	path = cores/geolith
+	url = https://github.com/libretro/geolith-libretro
+	branch = master
+[submodule "cores/gme"]
+	path = cores/gme
+	url = https://github.com/libretro/libretro-gme
+	branch = master
+[submodule "cores/gong"]
+	path = cores/gong
+	url = https://github.com/libretro/gong
+	branch = master
+[submodule "cores/gpsp"]
+	path = cores/gpsp
+	url = https://github.com/libretro/gpsp
+	branch = master
+[submodule "cores/gw"]
+	path = cores/gw
+	url = https://github.com/libretro/gw-libretro
+	branch = master
+[submodule "cores/handy"]
+	path = cores/handy
+	url = https://github.com/libretro/libretro-handy
+	branch = master
+[submodule "cores/hatari"]
+	path = cores/hatari
+	url = https://github.com/libretro/hatari
+	branch = main
+[submodule "cores/hbmame"]
+	path = cores/hbmame
+	url = https://github.com/libretro/hbmame-libretro
+	branch = master
+[submodule "cores/higan"]
+	path = cores/higan
+	url = https://gitlab.com/higan/higan
+	branch = libretro
+[submodule "cores/nside"]
+	path = cores/nside
+	url = https://github.com/libretro/nSide
+	branch = master
+[submodule "cores/ishiiruka"]
+	path = cores/ishiiruka
+	url = https://github.com/libretro/Ishiiruka
+	branch = master
+[submodule "cores/jollycv"]
+	path = cores/jollycv
+	url = https://github.com/libretro/jollycv
+	branch = master
+[submodule "cores/jumpnbump"]
+	path = cores/jumpnbump
+	url = https://github.com/libretro/jumpnbump-libretro
+	branch = master
+[submodule "cores/yabause-kronos"]
+	path = cores/yabause-kronos
+	url = https://github.com/libretro/yabause
+	branch = kronos
+[submodule "cores/lowres-nx"]
+	path = cores/lowres-nx
+	url = https://github.com/timoinutilis/lowres-nx
+	branch = retroarch
+[submodule "cores/lutro"]
+	path = cores/lutro
+	url = https://github.com/libretro/libretro-lutro
+	branch = master
+[submodule "cores/mame"]
+	path = cores/mame
+	url = https://github.com/libretro/mame
+	branch = master
+[submodule "cores/mame2000"]
+	path = cores/mame2000
+	url = https://github.com/libretro/mame2000-libretro
+	branch = master
+[submodule "cores/mame2003"]
+	path = cores/mame2003
+	url = https://github.com/libretro/mame2003-libretro
+	branch = master
+[submodule "cores/mame2003-plus"]
+	path = cores/mame2003-plus
+	url = https://github.com/libretro/mame2003-plus-libretro
+	branch = master
+[submodule "cores/mame2010"]
+	path = cores/mame2010
+	url = https://github.com/libretro/mame2010-libretro
+	branch = master
+[submodule "cores/mame2016"]
+	path = cores/mame2016
+	url = https://github.com/libretro/mame2016-libretro
+	branch = master
+[submodule "cores/beetle-gba"]
+	path = cores/beetle-gba
+	url = https://github.com/libretro/beetle-gba-libretro
+	branch = master
+[submodule "cores/beetle-lynx"]
+	path = cores/beetle-lynx
+	url = https://github.com/libretro/beetle-lynx-libretro
+	branch = master
+[submodule "cores/beetle-ngp"]
+	path = cores/beetle-ngp
+	url = https://github.com/libretro/beetle-ngp-libretro
+	branch = master
+[submodule "cores/beetle-pce"]
+	path = cores/beetle-pce
+	url = https://github.com/libretro/beetle-pce-libretro
+	branch = master
+[submodule "cores/beetle-pce-fast"]
+	path = cores/beetle-pce-fast
+	url = https://github.com/libretro/beetle-pce-fast-libretro
+	branch = master
+[submodule "cores/beetle-pcfx"]
+	path = cores/beetle-pcfx
+	url = https://github.com/libretro/beetle-pcfx-libretro
+	branch = master
+[submodule "cores/beetle-psx"]
+	path = cores/beetle-psx
+	url = https://github.com/libretro/beetle-psx-libretro
+	branch = master
+[submodule "cores/beetle-saturn"]
+	path = cores/beetle-saturn
+	url = https://github.com/libretro/beetle-saturn-libretro
+	branch = master
+[submodule "cores/supafaust"]
+	path = cores/supafaust
+	url = https://github.com/libretro/supafaust
+	branch = master
+[submodule "cores/beetle-supergrafx"]
+	path = cores/beetle-supergrafx
+	url = https://github.com/libretro/beetle-supergrafx-libretro
+	branch = master
+[submodule "cores/beetle-vb"]
+	path = cores/beetle-vb
+	url = https://github.com/libretro/beetle-vb-libretro
+	branch = master
+[submodule "cores/beetle-wswan"]
+	path = cores/beetle-wswan
+	url = https://github.com/libretro/beetle-wswan-libretro
+	branch = master
+[submodule "cores/melonds"]
+	path = cores/melonds
+	url = https://github.com/libretro/melonDS
+	branch = master
+[submodule "cores/melonds-ds"]
+	path = cores/melonds-ds
+	url = https://github.com/JesseTG/melonds-ds
+	branch = main
+[submodule "cores/mesen"]
+	path = cores/mesen
+	url = https://github.com/libretro/Mesen
+	branch = master
+[submodule "cores/mesen-s"]
+	path = cores/mesen-s
+	url = https://github.com/libretro/Mesen-S
+	branch = master
+[submodule "cores/mgba"]
+	path = cores/mgba
+	url = https://github.com/libretro/mgba
+	branch = master
+[submodule "cores/mgba-splitscreen"]
+	path = cores/mgba-splitscreen
+	url = https://github.com/Spuds0588/mgba-splitscreen
+	branch = master
+[submodule "cores/mrboom"]
+	path = cores/mrboom
+	url = https://github.com/libretro/mrboom-libretro
+	branch = master
+[submodule "cores/mu"]
+	path = cores/mu
+	url = https://github.com/libretro/Mu
+	branch = master
+[submodule "cores/mupen64plus-libretro-nx"]
+	path = cores/mupen64plus-libretro-nx
+	url = https://github.com/libretro/mupen64plus-libretro-nx
+	branch = develop
+[submodule "cores/meowpc98"]
+	path = cores/meowpc98
+	url = https://github.com/libretro/libretro-meowPC98
+	branch = master
+[submodule "cores/neocd"]
+	path = cores/neocd
+	url = https://github.com/libretro/neocd_libretro
+	branch = master
+[submodule "cores/nestopia"]
+	path = cores/nestopia
+	url = https://github.com/libretro/nestopia
+	branch = master
+[submodule "cores/np2kai"]
+	path = cores/np2kai
+	url = https://github.com/libretro/NP2kai
+	branch = master
+[submodule "cores/numero"]
+	path = cores/numero
+	url = https://github.com/nbarkhina/numero
+	branch = master
+[submodule "cores/nxengine"]
+	path = cores/nxengine
+	url = https://github.com/libretro/nxengine-libretro
+	branch = master
+[submodule "cores/o2em"]
+	path = cores/o2em
+	url = https://github.com/libretro/libretro-o2em
+	branch = master
+[submodule "cores/oberon-risc-emu"]
+	path = cores/oberon-risc-emu
+	url = https://github.com/libretro/oberon-risc-emu
+	branch = master
+[submodule "cores/openlara"]
+	path = cores/openlara
+	url = https://github.com/libretro/OpenLara
+	branch = master
+[submodule "cores/opera"]
+	path = cores/opera
+	url = https://github.com/libretro/opera-libretro
+	branch = master
+[submodule "cores/parallel-n64"]
+	path = cores/parallel-n64
+	url = https://github.com/libretro/parallel-n64
+	branch = master
+[submodule "cores/pcsx_rearmed"]
+	path = cores/pcsx_rearmed
+	url = https://github.com/libretro/pcsx_rearmed
+	branch = master
+[submodule "cores/picodrive"]
+	path = cores/picodrive
+	url = https://github.com/libretro/picodrive
+	branch = master
+[submodule "cores/play"]
+	path = cores/play
+	url = https://github.com/jpd002/Play-
+	branch = master
+[submodule "cores/pocketcdg"]
+	path = cores/pocketcdg
+	url = https://github.com/libretro/libretro-pocketcdg
+	branch = master
+[submodule "cores/pokemini"]
+	path = cores/pokemini
+	url = https://github.com/libretro/PokeMini
+	branch = master
+[submodule "cores/potator"]
+	path = cores/potator
+	url = https://github.com/libretro/potator
+	branch = master
+[submodule "cores/ppsspp"]
+	path = cores/ppsspp
+	url = https://github.com/hrydgard/ppsspp
+	branch = master
+[submodule "cores/prboom"]
+	path = cores/prboom
+	url = https://github.com/libretro/libretro-prboom
+	branch = master
+[submodule "cores/prosystem"]
+	path = cores/prosystem
+	url = https://github.com/libretro/prosystem-libretro
+	branch = master
+[submodule "cores/uae"]
+	path = cores/uae
+	url = https://github.com/libretro/libretro-uae
+	branch = master
+[submodule "cores/puzzlescript"]
+	path = cores/puzzlescript
+	url = https://github.com/libretro/libretro-puzzlescript
+	branch = gitlab
+[submodule "cores/px68k"]
+	path = cores/px68k
+	url = https://github.com/libretro/px68k-libretro
+	branch = master
+[submodule "cores/quasi88"]
+	path = cores/quasi88
+	url = https://github.com/libretro/quasi88-libretro
+	branch = master
+[submodule "cores/quicknes_core"]
+	path = cores/quicknes_core
+	url = https://github.com/libretro/QuickNES_Core
+	branch = master
+[submodule "cores/race"]
+	path = cores/race
+	url = https://github.com/libretro/RACE
+	branch = master
+[submodule "cores/redbook"]
+	path = cores/redbook
+	url = https://github.com/libretro/redbook
+	branch = master
+[submodule "cores/reminiscence"]
+	path = cores/reminiscence
+	url = https://github.com/libretro/REminiscence
+	branch = master
+[submodule "cores/remotejoy"]
+	path = cores/remotejoy
+	url = https://github.com/libretro/libretro-remotejoy
+	branch = master
+[submodule "cores/retro8"]
+	path = cores/retro8
+	url = https://github.com/libretro/retro8
+	branch = master
+[submodule "cores/rustynes"]
+	path = cores/rustynes
+	url = https://github.com/doublegate/RustyNES
+	branch = main
+[submodule "cores/same_cdi"]
+	path = cores/same_cdi
+	url = https://github.com/libretro/same_cdi
+	branch = master
+[submodule "cores/sameboy"]
+	path = cores/sameboy
+	url = https://github.com/libretro/SameBoy
+	branch = buildbot
+[submodule "cores/scummvm"]
+	path = cores/scummvm
+	url = https://github.com/libretro/scummvm
+	branch = master
+[submodule "cores/sm2-emu"]
+	path = cores/sm2-emu
+	url = https://github.com/Zer0one/sm2-emu-libretro
+	branch = main
+[submodule "cores/smsplus-gx"]
+	path = cores/smsplus-gx
+	url = https://github.com/libretro/smsplus-gx
+	branch = master
+[submodule "cores/snes9x2002"]
+	path = cores/snes9x2002
+	url = https://github.com/libretro/snes9x2002
+	branch = master
+[submodule "cores/snes9x2005"]
+	path = cores/snes9x2005
+	url = https://github.com/libretro/snes9x2005
+	branch = master
+[submodule "cores/snes9x2010"]
+	path = cores/snes9x2010
+	url = https://github.com/libretro/snes9x2010
+	branch = master
+[submodule "cores/squirreljme"]
+	path = cores/squirreljme
+	url = https://github.com/XerTheSquirrel/SquirrelJME
+	branch = trunk
+[submodule "cores/stella"]
+	path = cores/stella
+	url = https://github.com/stella-emu/stella
+	branch = master
+[submodule "cores/stella2014"]
+	path = cores/stella2014
+	url = https://github.com/libretro/stella2014-libretro
+	branch = master
+[submodule "cores/swanstation"]
+	path = cores/swanstation
+	url = https://github.com/libretro/swanstation
+	branch = main
+[submodule "cores/tamalibretro"]
+	path = cores/tamalibretro
+	url = https://github.com/celerizer/tamalibretro
+	branch = master
+[submodule "cores/tgbdual"]
+	path = cores/tgbdual
+	url = https://github.com/libretro/tgbdual-libretro
+	branch = master
+[submodule "cores/theodore"]
+	path = cores/theodore
+	url = https://github.com/Zlika/theodore
+	branch = master
+[submodule "cores/thepowdertoy"]
+	path = cores/thepowdertoy
+	url = https://github.com/libretro/ThePowderToy
+	branch = master
+[submodule "cores/tic-80"]
+	path = cores/tic-80
+	url = https://github.com/nesbox/TIC-80
+	branch = main
+[submodule "cores/3dstrident"]
+	path = cores/3dstrident
+	url = https://github.com/DanAlexMorton/3dsTrident
+	branch = main
+[submodule "cores/tyrquake"]
+	path = cores/tyrquake
+	url = https://github.com/libretro/tyrquake
+	branch = master
+[submodule "cores/uw8"]
+	path = cores/uw8
+	url = https://github.com/libretro/uw8-libretro
+	branch = main
+[submodule "cores/uzem"]
+	path = cores/uzem
+	url = https://github.com/libretro/libretro-uzem
+	branch = master
+[submodule "cores/vba-next"]
+	path = cores/vba-next
+	url = https://github.com/libretro/vba-next
+	branch = master
+[submodule "cores/vbam"]
+	path = cores/vbam
+	url = https://github.com/libretro/vbam-libretro
+	branch = master
+[submodule "cores/vecx"]
+	path = cores/vecx
+	url = https://github.com/libretro/libretro-vecx
+	branch = master
+[submodule "cores/vemulator"]
+	path = cores/vemulator
+	url = https://github.com/libretro/vemulator-libretro
+	branch = master
+[submodule "cores/vice"]
+	path = cores/vice
+	url = https://github.com/libretro/vice-libretro
+	branch = master
+[submodule "cores/virtualjaguar"]
+	path = cores/virtualjaguar
+	url = https://github.com/libretro/virtualjaguar-libretro
+	branch = master
+[submodule "cores/vitaquake2"]
+	path = cores/vitaquake2
+	url = https://github.com/libretro/vitaquake2
+	branch = libretro
+[submodule "cores/vitaquake3"]
+	path = cores/vitaquake3
+	url = https://github.com/libretro/vitaquake3
+	branch = libretro
+[submodule "cores/vitavoyager"]
+	path = cores/vitavoyager
+	url = https://github.com/libretro/vitaVoyager
+	branch = libretro
+[submodule "cores/xmil"]
+	path = cores/xmil
+	url = https://github.com/libretro/xmil-libretro
+	branch = master
+[submodule "cores/xrick"]
+	path = cores/xrick
+	url = https://github.com/libretro/xrick-libretro
+	branch = master
+[submodule "cores/yabause-yabasanshiro"]
+	path = cores/yabause-yabasanshiro
+	url = https://github.com/libretro/yabause
+	branch = yabasanshiro
+[submodule "cores/yabause"]
+	path = cores/yabause
+	url = https://github.com/libretro/yabause
+	branch = master
+[submodule "cores/yaps2"]
+	path = cores/yaps2
+	url = https://github.com/yaps2/yaps2
+	branch = main

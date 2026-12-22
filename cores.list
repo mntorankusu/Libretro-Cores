@@ -1,14 +1,203 @@
 # The cores this repository builds, one per line:
 #
-#   id  folder  make-folder  name...
+#   id  folder  make  name...
 #
-# id           the core's name: the build makes <id>_libretro.so (.dll on Windows) and the release asset is
-#              <id>_libretro-<platform>.<so|dll>.
-# folder       the core's source, a submodule under cores/.
-# make-folder  where its libretro Makefile is, inside folder ("." for the top).
-# name         what a menu shows for it (the rest of the line).
+# id      the core's name: the build makes <id>_libretro.so (.dll on Windows) and the release asset is
+#         <id>_libretro-<platform>.<so|dll>.
+# folder  the core's source, a submodule under cores/ (several cores can share one).
+# make    how it is built: the folder inside the source that holds its libretro Makefile ("." for the top), with
+#         ":<file>" after it when the Makefile has another name (Makefile.libretro), or "cmake" for a CMake build from the top.
+# name    what a menu shows for it (the rest of the line).
 #
-# To add a core: git submodule add https://github.com/libretro/<core> cores/<core>, then a line here.
+# Extra make or CMake arguments for a core, per platform, are in cores.args.
+# To add a core: git submodule add https://github.com/<owner>/<repo> cores/<folder>, then a line here.
+# The list beyond snes9x and bsnes came from libretro-super's Linux x86-64 recipe (December 2026); a release publishes
+# every core here that builds for all four platforms.
 
 snes9x   snes9x   libretro   Snes9x
 bsnes    bsnes    .          bsnes
+2048                       2048                        .:Makefile.libretro                              2048
+3dengine                   3dengine                    .                                                3DEngine
+81                         81                          .                                                81
+a5200                      a5200                       .                                                a5200
+applewin                   applewin                    cmake                                            applewin
+arduous                    arduous                     cmake                                            Arduous
+atari800                   atari800                    .                                                Atari800
+bk                         bk-emulator                 .:Makefile.libretro                              bk
+blastem                    blastem                     .:Makefile.libretro                              BlastEm
+bluemsx                    bluemsx                     .:Makefile.libretro                              blueMSX
+boom3                      boom3                       neo                                              boom3
+boom3_xp                   boom3                       neo                                              boom3_xp
+bsnes2014_accuracy         bsnes2014                   .                                                bsnes 2014 Accuracy
+bsnes2014_balanced         bsnes2014                   .                                                bsnes 2014 Balanced
+bsnes2014_performance      bsnes2014                   .                                                bsnes 2014 Performance
+bsnes_cplusplus98          bsnes-libretro-cplusplus98  .                                                bsnes C++98 (v085)
+bsnes_hd_beta              bsnes-hd                    bsnes:GNUmakefile                                bsnes-hd beta
+bsnes_mercury_accuracy     bsnes-mercury               .                                                bsnes-mercury Accuracy
+bsnes_mercury_balanced     bsnes-mercury               .                                                bsnes-mercury Balanced
+bsnes_mercury_performance  bsnes-mercury               .                                                bsnes-mercury Performance
+cannonball                 cannonball                  .                                                Cannonball
+cap32                      cap32                       .                                                Caprice32
+cdi2015                    mame2015                    .                                                Philips CDi 2015
+chailove                   chailove                    .                                                ChaiLove
+chimerasnes                chimerasnes                 .                                                ChimeraSNES
+citra                      citra                       .                                                Citra
+citra_canary               citra-canary                cmake                                            Citra Canary
+clownmdemu                 clownmdemu                  .                                                ClownMDEmu
+craft                      craft                       .:Makefile.libretro                              Craft
+crocods                    crocods                     .                                                CrocoDS
+daphne                     daphne                      .                                                Daphne
+desmume                    desmume                     desmume/src/frontend/libretro:Makefile.libretro  DeSmuME
+desmume2015                desmume2015                 desmume:Makefile.libretro                        DeSmuME 2015
+dice                       dice                        .                                                DICE
+dinothawr                  dinothawr                   .                                                Dinothawr
+dirksimple                 dirksimple                  cmake                                            DirkSimple
+dolphin                    dolphin                     cmake                                            Dolphin
+dosbox_core                dosbox-core                 libretro:Makefile.libretro                       DOSBox-core
+dosbox_svn                 dosbox-svn-libretro         libretro:Makefile.libretro                       DOSBox-SVN
+doublecherrygb             doublecherrygb              .                                                doublecherrygb
+easyrpg                    player                      cmake                                            EasyRPG Player
+ecwolf                     ecwolf                      src/libretro                                     ECWolf
+emuscv                     emuscv                      .:Makefile.libretro                              EmuSCV
+fbalpha2012                fbalpha2012                 svn-current/trunk:makefile.libretro              FB Alpha 2012
+fbalpha2012_cps1           fbalpha2012_cps1            .:makefile.libretro                              FB Alpha 2012 CPS-1
+fbalpha2012_cps2           fbalpha2012_cps2            .:makefile.libretro                              FB Alpha 2012 CPS-2
+fbalpha2012_cps3           fbalpha2012_cps3            svn-current/trunk:makefile.libretro              FB Alpha 2012 CPS-3
+fbalpha2012_neogeo         fbalpha2012_neogeo          .                                                FB Alpha 2012 Neo Geo
+fbneo                      fbneo                       src/burner/libretro                              FinalBurn Neo
+fceumm                     fceumm                      .:Makefile.libretro                              FCEUmm
+ffmpeg                     ffmpeg                      libretro                                         FFmpeg
+flycast                    flycast                     cmake                                            Flycast
+fmsx                       fmsx                        .                                                fMSX
+freechaf                   freechaf                    .                                                FreeChaF
+freeintv                   freeintv                    .                                                FreeIntv
+freej2me                   freej2me                    src/libretro                                     FreeJ2ME
+frodo                      frodo                       .                                                Frodo
+fuse                       fuse                        .                                                Fuse
+gambatte                   gambatte                    .                                                Gambatte
+gearboy                    gearboy                     platforms/libretro                               Gearboy
+gearsystem                 gearsystem                  platforms/libretro                               Gearsystem
+genesis_plus_gx            genesis-plus-gx             .:Makefile.libretro                              Genesis Plus GX
+genesis_plus_gx_wide       genesis-plus-gx-wide        .:Makefile.libretro                              Genesis Plus GX Wide
+geolith                    geolith                     libretro                                         Geolith
+gme                        gme                         .                                                Game Music Emu
+gong                       gong                        .:Makefile.libretro                              Gong
+gpsp                       gpsp                        .                                                gpSP
+gw                         gw                          .                                                GW
+handy                      handy                       .                                                Handy
+hatari                     hatari                      .:Makefile.libretro                              hatari
+hbmame                     hbmame                      .:Makefile.libretro                              HBMAME (Git)
+higan_sfc                  higan                       higan:GNUmakefile                                nSide (Super Famicom Accuracy)
+higan_sfc_balanced         nside                       nSide:GNUmakefile                                higan_sfc_balanced
+ishiiruka                  ishiiruka                   cmake                                            Ishiiruka
+jollycv                    jollycv                     libretro                                         JollyCV
+jumpnbump                  jumpnbump                   .                                                jumpnbump
+kronos                     yabause-kronos              yabause/src/libretro                             Kronos
+lowresnx                   lowres-nx                   platform/LibRetro                                lowresnx
+lutro                      lutro                       .                                                Lutro
+mame                       mame                        .:Makefile.libretro                              MAME
+mame2000                   mame2000                    .                                                MAME 2000 (0.37b5)
+mame2003                   mame2003                    .                                                MAME 2003 (0.78)
+mame2003_plus              mame2003-plus               .                                                MAME 2003-Plus
+mame2010                   mame2010                    .                                                MAME 2010 (0.139)
+mame2015                   mame2015                    .                                                MAME 2015 (0.160)
+mame2016                   mame2016                    .:Makefile.libretro                              MAME 2016 (0.174)
+mednafen_gba               beetle-gba                  .                                                Beetle GBA
+mednafen_lynx              beetle-lynx                 .                                                Beetle Lynx
+mednafen_ngp               beetle-ngp                  .                                                Beetle NeoPop
+mednafen_pce               beetle-pce                  .                                                Beetle PCE
+mednafen_pce_fast          beetle-pce-fast             .                                                Beetle PCE Fast
+mednafen_pcfx              beetle-pcfx                 .                                                Beetle PC-FX
+mednafen_psx               beetle-psx                  .                                                Beetle PSX
+mednafen_psx_hw            beetle-psx                  .                                                Beetle PSX HW
+mednafen_saturn            beetle-saturn               .                                                Beetle Saturn
+mednafen_supafaust         supafaust                   .                                                Beetle Supafaust
+mednafen_supergrafx        beetle-supergrafx           .                                                Beetle SuperGrafx
+mednafen_vb                beetle-vb                   .                                                Beetle VB
+mednafen_wswan             beetle-wswan                .                                                Beetle WonderSwan
+melonds                    melonds                     .                                                melonDS
+melondsds                  melonds-ds                  cmake                                            melonDS DS
+mesen                      mesen                       Libretro                                         Mesen
+mesen-s                    mesen-s                     Libretro                                         Mesen-S
+mess2015                   mame2015                    .                                                MESS 2015 (0.160)
+mgba                       mgba                        .:Makefile.libretro                              mGBA
+mgba_splitscreen           mgba-splitscreen            cmake                                            mGBA Splitscreen
+mrboom                     mrboom                      .                                                Mr.Boom
+mu                         mu                          libretroBuildSystem                              Mu
+mupen64plus_next           mupen64plus-libretro-nx     .                                                Mupen64Plus-Next
+nekop2                     meowpc98                    libretro:Makefile.libretro                       Neko Project II
+neocd                      neocd                       .                                                NeoCD
+nestopia                   nestopia                    libretro                                         Nestopia
+np2kai                     np2kai                      sdl:Makefile.libretro                            Neko Project II Kai
+numero                     numero                      .                                                Numero
+nxengine                   nxengine                    .                                                NXEngine
+o2em                       o2em                        .                                                O2EM
+oberon                     oberon-risc-emu             .:Makefile.libretro                              Oberon
+openlara                   openlara                    src/platform/libretro                            OpenLara
+opera                      opera                       .                                                Opera
+parallel_n64               parallel-n64                .                                                ParaLLEl N64
+pcsx_rearmed               pcsx_rearmed                .:Makefile.libretro                              PCSX-ReARMed
+picodrive                  picodrive                   .:Makefile.libretro                              PicoDrive
+play                       play                        cmake                                            Play!
+pocketcdg                  pocketcdg                   .                                                PocketCDG
+pokemini                   pokemini                    .                                                PokeMini
+potator                    potator                     platform/libretro                                Potator
+ppsspp                     ppsspp                      libretro                                         PPSSPP
+prboom                     prboom                      .                                                PrBoom
+prosystem                  prosystem                   .                                                ProSystem
+puae                       uae                         .                                                PUAE
+puzzlescript               puzzlescript                .                                                puzzlescript
+px68k                      px68k                       .:Makefile.libretro                              PX68k
+quasi88                    quasi88                     .                                                QUASI88
+quicknes                   quicknes_core               .                                                QuickNES
+race                       race                        .                                                RACE
+redbook                    redbook                     .                                                Redbook
+reminiscence               reminiscence                .                                                REminiscence
+remotejoy                  remotejoy                   .                                                RemoteJoy
+retro8                     retro8                      .                                                Retro8
+rustynes                   rustynes                    .:crates/rustynes-libretro/Makefile              RustyNES
+same_cdi                   same_cdi                    .:Makefile.libretro                              SAME CDi (Git)
+sameboy                    sameboy                     libretro                                         SameBoy
+scummvm                    scummvm                     backends/platform/libretro/build                 ScummVM
+sm2                        sm2-emu                     cmake                                            SM2-Emu
+smsplus                    smsplus-gx                  .:Makefile.libretro                              SMS Plus GX
+snes9x2002                 snes9x2002                  .                                                Snes9x 2002
+snes9x2005                 snes9x2005                  .                                                Snes9x 2005
+snes9x2005_plus            snes9x2005                  .                                                Snes9x 2005 Plus
+snes9x2010                 snes9x2010                  .:Makefile.libretro                              Snes9x 2010
+squirreljme                squirreljme                 ratufacoat:makefilelibretro                      SquirrelJME
+stella                     stella                      src/os/libretro                                  Stella
+stella2014                 stella2014                  .                                                Stella 2014
+swanstation                swanstation                 cmake                                            SwanStation
+tamalibretro               tamalibretro                .                                                TamaLIBretro
+tgbdual                    tgbdual                     .                                                TGB Dual
+theodore                   theodore                    .                                                theodore
+thepowdertoy               thepowdertoy                cmake                                            ThePowderToy
+tic80                      tic-80                      cmake                                            TIC-80
+trident                    3dstrident                  cmake                                            Trident
+tyrquake                   tyrquake                    .                                                TyrQuake
+ume2015                    mame2015                    .                                                UME 2015 (0.160)
+uw8                        uw8                         .                                                MicroW8
+uzem                       uzem                        .                                                uzem
+vba_next                   vba-next                    .:Makefile.libretro                              VBA Next
+vbam                       vbam                        src/libretro                                     VBA-M
+vecx                       vecx                        .:Makefile.libretro                              vecx
+vemulator                  vemulator                   .                                                VeMUlator
+vice_x128                  vice                        .                                                VICE x128
+vice_x64                   vice                        .                                                VICE x64
+vice_x64sc                 vice                        .                                                VICE x64sc
+vice_xcbm2                 vice                        .                                                VICE xcbm2
+vice_xcbm5x0               vice                        .                                                VICE xcbm5x0
+vice_xpet                  vice                        .                                                VICE xpet
+vice_xplus4                vice                        .                                                VICE xplus4
+vice_xscpu64               vice                        .                                                VICE xscpu64
+vice_xvic                  vice                        .                                                VICE xvic
+virtualjaguar              virtualjaguar               .                                                Virtual Jaguar
+vitaquake2                 vitaquake2                  .                                                vitaQuake 2
+vitaquake3                 vitaquake3                  .                                                vitaQuake 3
+vitavoyager                vitavoyager                 .                                                vitaVoyager
+x1                         xmil                        libretro:Makefile.libretro                       x1
+xrick                      xrick                       .                                                XRick
+yabasanshiro               yabause-yabasanshiro        yabause/src/libretro                             YabaSanshiro
+yabause                    yabause                     yabause/src/libretro                             Yabause
+yaps2                      yaps2                       cmake                                            yaps2

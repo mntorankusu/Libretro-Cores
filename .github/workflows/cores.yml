@@ -1,8 +1,10 @@
 # Builds every core in cores.list for the four platforms.
 #
-# A push or pull request only builds (the cores are kept as the run's artifacts for a week).
-# "Run workflow" on the Actions tab builds and then publishes a release: the cores plus cores.txt (scripts/make-core-index.py).
-# The newest release is always at https://github.com/<owner>/<repo>/releases/latest/download/<file>.
+# A push or pull request only builds (the cores are kept as the run's artifacts for a week, with build-report.md).
+# "Run workflow" on the Actions tab builds and then publishes a release of every core that built for all four platforms,
+# plus cores.txt (scripts/make-core-index.py) and build-report.md, which names the cores left out and why. Untick
+# "Publish a release" to only build. The newest release is always at
+# https://github.com/<owner>/<repo>/releases/latest/download/<file>.
 name: Cores
 
 on:
@@ -10,60 +12,123 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a release
+        type: boolean
+        default: true
+      cores:
+        description: Only these cores (ids separated by spaces; empty for all)
+        type: string
+        default: ""
 
 permissions:
   contents: read
+
+env:
+  # Cores too big to build for all four platforms in one job's six hours: each platform gets a job of its own.
+  ONE_JOB_PER_PLATFORM: >-
+    mame hbmame mame2016 mame2015 mess2015 ume2015 cdi2015 mame2010 same_cdi
+    dolphin ishiiruka citra citra_canary play scummvm ppsspp flycast trident yaps2 melondsds
 
 jobs:
   list:
     runs-on: ubuntu-latest
     outputs:
-      cores: ${{ steps.list.outputs.cores }}
+      jobs: ${{ steps.list.outputs.jobs }}
     steps:
       - uses: actions/checkout@v4
       - id: list
+        env:
+          ONLY: ${{ github.event.inputs.cores }}
         run: |
-          cores=$(awk '!/^#/ && NF >= 3 { printf "%s\"%s\"", (n++ ? "," : ""), $1 }' cores.list)
-          echo "cores=[$cores]" >> "$GITHUB_OUTPUT"
-          echo "Cores: [$cores]"
+          python3 - << 'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          split = set(os.environ["ONE_JOB_PER_PLATFORM"].split())
+          only = set(os.environ.get("ONLY", "").split())
+          plats = ["linux-x64", "linux-arm64", "linux-arm32", "windows-x64"]
+          jobs = []
+          for line in open("cores.list", encoding="utf-8"):
+              p = line.split()
+              if len(p) < 3 or p[0].startswith("#") or (only and p[0] not in only):
+                  continue
+              if p[0] in split:
+                  jobs += [{"core": p[0], "folder": p[1], "platforms": t, "label": t, "minutes": 330} for t in plats]
+              else:
+                  jobs.append({"core": p[0], "folder": p[1], "platforms": " ".join(plats), "label": "all", "minutes": 80})
+          print("jobs=" + json.dumps(jobs))
+          EOF
+          grep -o '"core"' "$GITHUB_OUTPUT" | wc -l
 
   build:
     needs: list
     runs-on: ubuntu-latest
     # Ubuntu 22.04's glibc (2.35) is the oldest a Linux core then needs, so the cores load on older systems too.
     container: ubuntu:22.04
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        core: ${{ fromJSON(needs.list.outputs.cores) }}
-        platform: [linux-x64, linux-arm64, linux-arm32, windows-x64]
-    name: ${{ matrix.core }} ${{ matrix.platform }}
+        include: ${{ fromJSON(needs.list.outputs.jobs) }}
+    name: ${{ matrix.core }} ${{ matrix.label }}
     steps:
-      - name: Compilers
-        run: |
-          apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-            ca-certificates git make file bc python3 \
-            gcc g++ \
-            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
-            gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
-            gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
-          git config --global --add safe.directory '*'
+      - name: Git
+        run: apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates
       - uses: actions/checkout@v4
-        with:
-          submodules: true
+      - name: Compilers
+        run: scripts/install-build-tools.sh
+      - name: Source
+        run: |
+          f="cores/${{ matrix.folder }}"
+          git submodule update --init --depth 1 "$f" || git submodule update --init "$f"
+          # The core's own submodules; some cores name ones that no longer resolve, so a failure here is not fatal.
+          git -C "$f" submodule update --init --recursive --depth 1 || git -C "$f" submodule update --init --recursive || true
       - name: Build
-        run: scripts/build-core.sh "${{ matrix.core }}" "${{ matrix.platform }}" dist
+        run: |
+          f="cores/${{ matrix.folder }}"
+          mkdir -p dist results logs
+          failed=0
+          for p in ${{ matrix.platforms }}; do
+            # A clean tree for each platform, so nothing from another platform's build ends up in this one.
+            git -C "$f" reset -q --hard && git -C "$f" clean -xdfq
+            git -C "$f" submodule foreach -q --recursive 'git reset -q --hard; git clean -xdfq' || true
+            log="logs/${{ matrix.core }}_$p.log"
+            echo "::group::${{ matrix.core }} $p"
+            if timeout "${{ matrix.minutes }}m" scripts/build-core.sh "${{ matrix.core }}" "$p" dist > "$log" 2>&1; then
+              tail -n 3 "$log"
+              echo ok > "results/${{ matrix.core }}_$p.txt"
+            else
+              rc=$?
+              tail -n 60 "$log"
+              if [ "$rc" = 124 ]; then
+                why="took longer than ${{ matrix.minutes }} minutes"
+              else
+                why=$(grep -m1 -E '(error|Error)[: ]|No rule to make|undefined reference|cannot find -l|not found|needs libraries|is not "|did not make|does not export|CMake Error|No such file' "$log" | cut -c1-300 || true)
+                [ -n "$why" ] || why=$(grep -v '^\s*$' "$log" | tail -n 1 | cut -c1-300 || true)
+              fi
+              { echo "failed: $why"; tail -n 60 "$log"; } > "results/${{ matrix.core }}_$p.txt"
+              rm -f dist/${{ matrix.core }}_libretro-$p.*
+              echo "::warning::${{ matrix.core }} $p: $why"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          echo "failed=$failed" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: core-${{ matrix.core }}-${{ matrix.platform }}
-          path: dist/*
+          name: core-${{ matrix.core }}-${{ matrix.label }}
+          path: |
+            dist/*
+            results/*
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: ignore
+      - name: Result
+        run: test "$failed" = 0
 
   release:
     needs: [list, build]
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: always() && needs.list.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -72,25 +137,35 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: core-*
-          path: dist
+          path: all
           merge-multiple: true
-      - name: cores.txt
+      - name: cores.txt and build-report.md
         run: |
+          mkdir -p dist results
+          find all -maxdepth 2 -name '*_libretro-*' -exec mv {} dist/ \;
+          [ -d all/results ] && mv all/results/* results/ || true
           awk '!/^#/ && NF >= 4 { id = $1; $1 = $2 = $3 = ""; sub(/^ +/, ""); print id, $0 }' cores.list > "$RUNNER_TEMP/names.txt"
-          python3 scripts/make-core-index.py dist --names "$RUNNER_TEMP/names.txt"
-          want=$(( $(awk '!/^#/ && NF >= 3' cores.list | wc -l) * 4 ))
-          have=$(grep -vc '^#' dist/cores.txt)
+          python3 scripts/sort-results.py dist results --names "$RUNNER_TEMP/names.txt" --report dist/build-report.md
+          cat dist/build-report.md >> "$GITHUB_STEP_SUMMARY"
           cat dist/cores.txt
-          if [ "$have" -ne "$want" ]; then
-            echo "cores.txt lists $have cores, $want were built" >&2
-            exit 1
-          fi
+          test "$(grep -vc '^#' dist/cores.txt)" -gt 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/*
+          retention-days: 7
       - name: Release notes
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'true'
         run: |
           {
-            echo "Built from $GITHUB_SHA. Each core is its upstream source at the commit below, under that core's own license."
+            head -n 1 dist/build-report.md
             echo
+            echo "Built from $GITHUB_SHA. Each core is its upstream source at the commit below, under that core's own license."
+            echo "build-report.md lists the cores that did not build for every platform, and why."
+            echo
+            published=" $(awk '!/^#/ { print $1 }' dist/cores.txt | sort -u | tr '\n' ' ') "
             awk '!/^#/ && NF >= 4 { print $1, $2 }' cores.list | while read -r id folder; do
+              case "$published" in *" $id "*) ;; *) continue ;; esac
               url=$(git config -f .gitmodules "submodule.cores/$folder.url")
               commit=$(git ls-tree HEAD "cores/$folder" | awk '{ print $3 }')
               echo "- $id: ${url%.git}/tree/$commit"
@@ -98,8 +173,10 @@ jobs:
           } > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
       - name: Publish
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$(date -u +%Y-%m-%d)-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Cores $tag" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Cores $tag" \
+            --notes-file "$RUNNER_TEMP/notes.md" --latest
