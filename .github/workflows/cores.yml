@@ -29,6 +29,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 env:
   # Cores too big to build for all four platforms in one job's six hours: each platform gets a job of its own.
   ONE_JOB_PER_PLATFORM: >-
