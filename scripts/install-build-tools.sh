@@ -20,9 +20,9 @@ for try in 1 2 3; do
     sleep 10
 done
 
-dev="libgl-dev libegl-dev libgles-dev zlib1g-dev"
+dev="libgl-dev libegl-dev libgles-dev libglu1-mesa-dev libvulkan-dev zlib1g-dev"
 pkgs="ca-certificates git make file bc python3 curl wget xz-utils zip unzip xxd patch
-      cmake ninja-build pkg-config nasm yasm autoconf automake libtool gettext
+      python3-pip ninja-build pkg-config nasm yasm autoconf automake libtool gettext glslang-tools
       gcc g++
       gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
       gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
@@ -36,4 +36,17 @@ for try in 1 2 3; do
     sleep 10
     apt-get update -qq || true
 done
+# Ubuntu 22.04's CMake (3.22) is too old for some cores; CMake 4 drops what older CMakeLists still use, so the newest 3.x.
+python3 -m pip install -q 'cmake>=3.31,<4'
+hash -r
+
+# zlib for MinGW, which Ubuntu does not package: built from source and installed as a static library.
+zv=1.3.1
+work=$(mktemp -d)
+curl -fsSL "https://github.com/madler/zlib/releases/download/v$zv/zlib-$zv.tar.gz" | tar -xz -C "$work"
+make -s -C "$work/zlib-$zv" -f win32/Makefile.gcc PREFIX=x86_64-w64-mingw32- libz.a
+install -m 644 "$work/zlib-$zv/libz.a" /usr/x86_64-w64-mingw32/lib/
+install -m 644 "$work/zlib-$zv/zlib.h" "$work/zlib-$zv/zconf.h" /usr/x86_64-w64-mingw32/include/
+rm -rf "$work"
+
 git config --global --add safe.directory '*'

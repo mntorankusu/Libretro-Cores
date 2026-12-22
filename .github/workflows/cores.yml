@@ -1,8 +1,9 @@
 # Builds every core in cores.list for the four platforms.
 #
 # A push or pull request only builds (the cores are kept as the run's artifacts for a week, with build-report.md).
-# "Run workflow" on the Actions tab builds and then publishes a release of every core that built for all four platforms,
-# plus cores.txt (scripts/make-core-index.py) and build-report.md, which names the cores left out and why. Untick
+# "Run workflow" on the Actions tab builds and then publishes a release of every core that built for both ARM platforms
+# (with whichever x86-64 and Windows builds worked), plus cores.txt (scripts/make-core-index.py) and build-report.md,
+# which names the cores left out and every failed build, and why (scripts/sort-results.py). Untick
 # "Publish a release" to only build. The newest release is always at
 # https://github.com/<owner>/<repo>/releases/latest/download/<file>.
 name: Cores
@@ -84,7 +85,14 @@ jobs:
         run: apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates
       - uses: actions/checkout@v4
       - name: Compilers
-        run: scripts/install-build-tools.sh
+        run: |
+          scripts/install-build-tools.sh
+          # Only MinGW's static runtime libraries are left to link against, so no core can end up needing
+          # libstdc++-6.dll, libgcc_s_seh-1.dll or libwinpthread-1.dll beside it, whatever its Makefile asks for:
+          # the import libraries go, and libgcc_s.a (the import library of the shared libgcc) becomes the static libgcc_eh.a.
+          find /usr/lib/gcc/x86_64-w64-mingw32 /usr/x86_64-w64-mingw32/lib \
+            \( -name 'libstdc++.dll.a' -o -name 'libwinpthread.dll.a' -o -name 'libpthread.dll.a' \) -print -delete
+          for d in /usr/lib/gcc/x86_64-w64-mingw32/*/; do cp "$d/libgcc_eh.a" "$d/libgcc_s.a"; done
       - name: Source
         run: |
           f="cores/${{ matrix.folder }}"
@@ -113,8 +121,8 @@ jobs:
               else
                 # The first line that says what went wrong: a compiler or linker error before anything vaguer.
                 why=
-                for pat in 'fatal error|error:|CMake Error|undefined reference|cannot find -l|No rule to make' \
-                           'needs libraries|is not "|did not make|does not export|empty \(|Error [0-9]|not found|No such file'; do
+                for pat in 'fatal error|multiple definition|error:|CMake Error|undefined reference|cannot find -l|No rule to make' \
+                           'needs libraries|is not "|\*\*\* .*Stop|did not make|does not export|empty \(|Error [0-9]|not found|No such file'; do
                   why=$(grep -m1 -E "$pat" "$log" | sed 's/^[[:space:]]*//' | cut -c1-300 || true)
                   if [ -n "$why" ]; then break; fi
                 done

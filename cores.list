@@ -85,7 +85,7 @@ gong                       gong                        .:Makefile.libretro      
 gpsp                       gpsp                        .                                                gpSP
 gw                         gw                          .                                                GW
 handy                      handy                       .                                                Handy
-hatari                     hatari                      .:Makefile.libretro                              hatari
+hatari                     hatari                      cmake                                            hatari
 hbmame                     hbmame                      .:Makefile.libretro                              HBMAME (Git)
 higan_sfc                  higan                       higan:GNUmakefile                                nSide (Super Famicom Accuracy)
 higan_sfc_balanced         nside                       nSide:GNUmakefile                                higan_sfc_balanced
@@ -120,7 +120,7 @@ melondsds                  melonds-ds                  cmake                    
 mesen                      mesen                       Libretro                                         Mesen
 mesen-s                    mesen-s                     Libretro                                         Mesen-S
 mess2015                   mame2015                    .                                                MESS 2015 (0.160)
-mgba                       mgba                        .:Makefile.libretro                              mGBA
+mgba                       mgba                        cmake                                            mGBA
 mgba_splitscreen           mgba-splitscreen            cmake                                            mGBA Splitscreen
 mrboom                     mrboom                      .                                                Mr.Boom
 mu                         mu                          libretroBuildSystem                              Mu
@@ -158,7 +158,7 @@ retro8                     retro8                      .                        
 rustynes                   rustynes                    .:crates/rustynes-libretro/Makefile              RustyNES
 same_cdi                   same_cdi                    .:Makefile.libretro                              SAME CDi (Git)
 sameboy                    sameboy                     libretro                                         SameBoy
-scummvm                    scummvm                     backends/platform/libretro/build                 ScummVM
+scummvm                    scummvm                     backends/platform/libretro                       ScummVM
 sm2                        sm2-emu                     cmake                                            SM2-Emu
 smsplus                    smsplus-gx                  .:Makefile.libretro                              SMS Plus GX
 snes9x2002                 snes9x2002                  .                                                Snes9x 2002

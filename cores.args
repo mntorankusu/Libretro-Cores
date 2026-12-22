@@ -15,8 +15,8 @@ boom3_xp                   *                                             D3XP=ON
 bsnes2014_accuracy         *                                             profile=accuracy
 bsnes2014_balanced         *                                             profile=balanced
 bsnes2014_performance      *                                             profile=performance
-bsnes_hd_beta              linux-x64,linux-arm64,linux-arm32             target=libretro binary=library local=false platform=linux
-bsnes_hd_beta              windows-x64                                   target=libretro binary=library local=false platform=windows
+bsnes_hd_beta              linux-x64,linux-arm64,linux-arm32             target=libretro binary=library local=false platform=linux compiler=@CXX@
+bsnes_hd_beta              windows-x64                                   target=libretro binary=library local=false platform=windows compiler=@CXX@
 bsnes_mercury_accuracy     *                                             profile=accuracy
 bsnes_mercury_balanced     *                                             profile=balanced
 bsnes_mercury_performance  *                                             profile=performance
@@ -25,17 +25,17 @@ cdi2015                    linux-arm32                                   SUBTARG
 citra_canary               *                                             -DENABLE_LIBRETRO=1 -DLIBRETRO_STATIC=1 -DENABLE_SDL2=0 -DENABLE_QT=0 -DCMAKE_BUILD_TYPE=Release -DENABLE_WEB_SERVICE=0
 dirksimple                 *                                             -DDIRKSIMPLE_SDL=OFF
 dolphin                    *                                             -DLIBRETRO=ON -DLIBRETRO_STATIC=1 -DENABLE_QT=0 -DCMAKE_BUILD_TYPE=Release -DENABLE_ANALYTICS=OFF -DENABLE_LTO=ON
-dosbox_core                linux-x64                                     download_github_linux64
-dosbox_core                linux-arm32                                   download_github_armhf
-dosbox_core                windows-x64                                   download_github_windows_x64
-dosbox_svn                 linux-x64                                     WITH_DYNAREC=x86_64
-dosbox_svn                 linux-arm64                                   WITH_DYNAREC=aarch64
+dosbox_svn                 linux-x64                                     WITH_DYNAREC=x86_64 WITH_FAKE_SDL=1
+dosbox_svn                 linux-arm64                                   WITH_DYNAREC=aarch64 WITH_FAKE_SDL=1
 dosbox_svn                 linux-arm32                                   target=arm WITH_FAKE_SDL=1
+dosbox_svn                 windows-x64                                   WITH_FAKE_SDL=1
 fbneo                      linux-x64,windows-x64                         USE_X64_DRC=1
 flycast                    *                                             -DLIBRETRO=ON -DCMAKE_POSITION_INDEPENDENT_CODE=TRUE -DCMAKE_BUILD_TYPE=Release
 hbmame                     linux-x64,linux-arm64,windows-x64             PTR64=1
-higan_sfc                  *                                             compiler=g++ target=libretro binary=library
-higan_sfc_balanced         *                                             compiler=g++ target=libretro binary=library
+higan_sfc                  linux-x64,linux-arm64,linux-arm32             compiler=@CXX@ target=libretro binary=library platform=linux
+higan_sfc                  windows-x64                                   compiler=@CXX@ target=libretro binary=library platform=windows
+higan_sfc_balanced         linux-x64,linux-arm64,linux-arm32             compiler=@CXX@ target=libretro binary=library platform=linux
+higan_sfc_balanced         windows-x64                                   compiler=@CXX@ target=libretro binary=library platform=windows
 ishiiruka                  *                                             -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release
 mame                       linux-x64,linux-arm64,windows-x64             PTR64=1
 mame2010                   linux-x64,linux-arm64,windows-x64             VRENDER=soft PTR64=1
@@ -55,7 +55,8 @@ mupen64plus_next           linux-arm32                                   WITH_DY
 parallel_n64               linux-x64,windows-x64                         WITH_DYNAREC=x86_64 HAVE_PARALLEL=1 HAVE_PARALLEL_RSP=1 HAVE_THR_AL=1
 parallel_n64               linux-arm64                                   WITH_DYNAREC=aarch64 HAVE_PARALLEL=1 HAVE_PARALLEL_RSP=1 HAVE_THR_AL=1
 parallel_n64               linux-arm32                                   WITH_DYNAREC=arm
-pcsx_rearmed               *                                             DYNAREC=lightrec
+pcsx_rearmed               linux-x64,windows-x64                         DYNAREC=lightrec
+pcsx_rearmed               linux-arm64,linux-arm32                       DYNAREC=ari64
 play                       linux-x64,linux-arm64,windows-x64             -DBUILD_LIBRETRO_CORE=yes -DBUILD_PLAY=off -DBUILD_TESTS=no -DENABLE_AMAZON_S3=no -DCMAKE_BUILD_TYPE=Release
 play                       linux-arm32                                   -DBUILD_LIBRETRO_CORE=yes -DBUILD_PLAY=off -DBUILD_TESTS=no -DENABLE_AMAZON_S3=no -DUSE_GLES=yes -DCMAKE_BUILD_TYPE=Release
 sm2                        *                                             -DSM2_BUILD_STANDALONE=OFF -DSM2_BUILD_TESTS=OFF -DSM2_BUILD_HEADLESS=OFF -DSM2_BUILD_LIBRETRO=ON -DSM2_LIBRETRO_VULKAN=OFF -DSM2_LIBRETRO_OPENGL=OFF -DCMAKE_BUILD_TYPE=Release
@@ -75,3 +76,6 @@ vice_xplus4                *                                             EMUTYPE
 vice_xscpu64               *                                             EMUTYPE=xscpu64
 vice_xvic                  *                                             EMUTYPE=xvic
 yaps2                      *                                             -DENABLE_LIBRETRO=ON -DENABLE_QT_UI=OFF -DENABLE_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+hatari                     *                                             -DENABLE_LIBRETRO=ON -DENABLE_HATARI=OFF
+mgba                       *                                             -DBUILD_LIBRETRO=ON -DBUILD_QT=OFF -DBUILD_SDL=OFF -DBUILD_SHARED=OFF -DBUILD_STATIC=OFF -DBUILD_GL=OFF -DBUILD_GLES2=OFF -DBUILD_GLES3=OFF -DUSE_FFMPEG=OFF -DUSE_PNG=OFF -DUSE_LIBZIP=OFF -DUSE_MINIZIP=OFF -DUSE_SQLITE3=OFF -DUSE_ELF=OFF -DUSE_LUA=OFF -DUSE_EDITLINE=OFF -DUSE_EPOXY=OFF -DUSE_DISCORD_RPC=OFF -DUSE_LZMA=OFF -DUSE_JSON_C=OFF
+picodrive                  linux-arm32                                   use_cyclone=0

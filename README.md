@@ -16,8 +16,8 @@ downloader can read.
 Each one's source is a git submodule under `cores/`, pinned to one upstream commit (cores from one source share its submodule).
 `cores.args` holds the extra make or CMake arguments some cores need, per platform.
 
-A release has every core that built for all four platforms; the others are left out, and the release's `build-report.md`
-says which platform failed for each and why. Each core keeps its upstream license, and a release's notes link the exact
+A release has every core that built for both ARM platforms, with whichever of its x86-64 and Windows builds worked; a core that
+failed on either ARM platform is left out. The release's `build-report.md` lists every failed build and why. Each core keeps its upstream license, and a release's notes link the exact
 source commit of every core in it.
 
 To add a core: `git submodule add https://github.com/<owner>/<repo> cores/<folder>`, then a line in `cores.list` (and in

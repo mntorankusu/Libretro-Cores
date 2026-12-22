@@ -34,16 +34,6 @@ if [ -z "$(ls -A "$top" 2>/dev/null)" ]; then
     exit 1
 fi
 
-# The core's extra arguments for this platform: every cores.args line for the id whose platform field is * or names it.
-args=()
-while read -r a; do
-    [ -n "$a" ] && args+=("$a")
-done < <(awk -v id="$id" -v t="$target" '
-    $1 == id && $1 !~ /^#/ {
-        n = split($2, p, ",")
-        for (i = 1; i <= n; i++) if (p[i] == "*" || p[i] == t) { for (j = 3; j <= NF; j++) print $j; break }
-    }' "$root/cores.args")
-
 case "$target" in
     linux-x64)   prefix="";                    cc=gcc;                         cxx=g++;                         make_platform=unix; ext=so ;;
     linux-arm64) prefix=aarch64-linux-gnu-;    cc=${prefix}gcc;                cxx=${prefix}g++;                make_platform=unix; ext=so ;;
@@ -58,9 +48,42 @@ if [ "$target" = windows-x64 ]; then
     export MSYSTEM=MINGW64
 fi
 
+# The core's extra arguments for this platform: every cores.args line for the id whose platform field is * or names it.
+# @CXX@ in one stands for this platform's C++ compiler.
+args=()
+while read -r a; do
+    [ -n "$a" ] && args+=("${a//@CXX@/$cxx}")
+done < <(awk -v id="$id" -v t="$target" '
+    $1 == id && $1 !~ /^#/ {
+        n = split($2, p, ",")
+        for (i = 1; i <= n; i++) if (p[i] == "*" || p[i] == t) { for (j = 3; j <= NF; j++) print $j; break }
+    }' "$root/cores.args")
+
 stamp=$(mktemp)
-trap 'rm -f "$stamp"' EXIT
+fake=$(mktemp -d)
+trap 'rm -rf "$stamp" "$fake"' EXIT
 sleep 1
+
+# Many libretro Makefiles pick their CPU code from "uname -m" (x86 dynarecs, -msse, x86 assembly). For an ARM build,
+# uname on the build machine answers with the ARM machine instead, so they pick the ARM code.
+case "$target" in
+    linux-arm64) machine=aarch64 ;;
+    linux-arm32) machine=armv7l ;;
+    *)           machine= ;;
+esac
+if [ -n "$machine" ]; then
+    real_uname=$(command -v uname)
+    cat > "$fake/uname" << EOF
+#!/bin/sh
+case "\$1" in
+    -m|-p|-i) echo $machine ;;
+    -a)       "$real_uname" -a | sed 's/x86_64/$machine/g' ;;
+    *)        exec "$real_uname" "\$@" ;;
+esac
+EOF
+    chmod +x "$fake/uname"
+    export PATH="$fake:$PATH"
+fi
 
 if [ "$make_spec" = cmake ]; then
     build="$top/build-$target"
@@ -97,9 +120,10 @@ else
         exit 1
     fi
     "${make_cmd[@]}" platform="$make_platform" clean > /dev/null 2>&1 || true
+    # -fcommon in CC: old C sources often define one global in several files, which GCC 10 and newer reject without it.
     "${make_cmd[@]}" -j"$jobs" \
         platform="$make_platform" \
-        CC="$cc" CXX="$cxx" AR="${prefix}ar" STRIP="${prefix}strip" \
+        CC="$cc -fcommon" CXX="$cxx" AR="${prefix}ar" STRIP="${prefix}strip" \
         ${args[@]+"${args[@]}"}
     search="$top"
 fi
