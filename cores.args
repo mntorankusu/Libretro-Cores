@@ -4,7 +4,9 @@
 #
 # platforms  "*" for every platform, or a comma-separated list (linux-x64,linux-arm64,linux-arm32,windows-x64).
 # args       make variables (NAME=value) or make targets for a Makefile core; -D options for a CMake core. They come after
-#            the ones scripts/build-core.sh sets, so they win. Every line whose platforms match is used.
+#            the ones scripts/build-core.sh sets, so they win. Every line whose platforms match is used. In an argument,
+#            @CXX@ is the platform's C++ compiler, @PREFIX@ its tools' prefix (aarch64-linux-gnu-) and @SP@ a space;
+#            GCC_VERSION=<n> and TOOLS_IN_ENV=1 are read by build-core.sh itself (see there).
 #
 # Taken from libretro-super's Linux x86-64 recipe, with its x86-only options changed for the other platforms
 # (WITH_DYNAREC=x86_64 becomes aarch64 or arm, USE_X64_DRC only on x86-64, PTR64 not on 32-bit ARM) and the 32-bit ARM
@@ -85,3 +87,4 @@ picodrive                  linux-arm32                                   TOOLS_I
 kronos                     linux-arm32                                   platform=unix-armv7-hardfloat
 yabasanshiro               linux-arm32                                   platform=unix-armv7-hardfloat
 yabause                    linux-arm32                                   platform=unix-armv7-hardfloat
+scummvm                    *                                             AR=@PREFIX@ar@SP@cru RANLIB=@PREFIX@ranlib

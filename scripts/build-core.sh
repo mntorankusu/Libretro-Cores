@@ -49,7 +49,7 @@ if [ "$target" = windows-x64 ]; then
 fi
 
 # The core's extra arguments for this platform: every cores.args line for the id whose platform field is * or names it.
-# @CXX@ in one stands for this platform's C++ compiler.
+# In one, @CXX@ stands for this platform's C++ compiler, @PREFIX@ for its tools' prefix (aarch64-linux-gnu-) and @SP@ for a space.
 # Two are not passed on: GCC_VERSION=<n> builds the core with GCC <n> (Linux platforms only) instead of the default, and
 # TOOLS_IN_ENV=1 gives make the compilers in the environment instead of on its command line, for Makefiles that build a
 # tool for the build machine with a compiler of their own (a command-line CC would reach that build too).
@@ -72,7 +72,9 @@ if [ -n "$gcc_version" ] && [ "$target" != windows-x64 ]; then
     cc=${prefix}gcc-$gcc_version
     cxx=${prefix}g++-$gcc_version
 fi
-args=("${args[@]/@CXX@/$cxx}")
+args=("${args[@]//@CXX@/$cxx}")
+args=("${args[@]//@PREFIX@/$prefix}")
+args=("${args[@]//@SP@/ }")
 
 stamp=$(mktemp)
 fake=$(mktemp -d)
