@@ -142,7 +142,7 @@ jobs:
 
   release:
     needs: [list, build]
-    if: always() && needs.list.result == 'success'
+    if: ${{ !cancelled() && needs.list.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
