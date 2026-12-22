@@ -50,12 +50,16 @@ fi
 
 # The core's extra arguments for this platform: every cores.args line for the id whose platform field is * or names it.
 # @CXX@ in one stands for this platform's C++ compiler.
-# GCC_VERSION=<n> is not passed on: it builds the core with GCC <n> (linux platforms only) instead of the default.
+# Two are not passed on: GCC_VERSION=<n> builds the core with GCC <n> (Linux platforms only) instead of the default, and
+# TOOLS_IN_ENV=1 gives make the compilers in the environment instead of on its command line, for Makefiles that build a
+# tool for the build machine with a compiler of their own (a command-line CC would reach that build too).
 args=()
 gcc_version=
+tools_in_env=
 while read -r a; do
     case "$a" in
         GCC_VERSION=*) gcc_version=${a#GCC_VERSION=} ;;
+        TOOLS_IN_ENV=1) tools_in_env=1 ;;
         ?*)            args+=("$a") ;;
     esac
 done < <(awk -v id="$id" -v t="$target" '
@@ -132,10 +136,12 @@ else
     fi
     "${make_cmd[@]}" platform="$make_platform" clean > /dev/null 2>&1 || true
     # -fcommon in CC: old C sources often define one global in several files, which GCC 10 and newer reject without it.
-    "${make_cmd[@]}" -j"$jobs" \
-        platform="$make_platform" \
-        CC="$cc -fcommon" CXX="$cxx" AR="${prefix}ar" STRIP="${prefix}strip" \
-        ${args[@]+"${args[@]}"}
+    tools=(CC="$cc -fcommon" CXX="$cxx" AR="${prefix}ar" STRIP="${prefix}strip")
+    if [ -n "$tools_in_env" ]; then
+        env "${tools[@]}" "${make_cmd[@]}" -j"$jobs" platform="$make_platform" ${args[@]+"${args[@]}"}
+    else
+        "${make_cmd[@]}" -j"$jobs" platform="$make_platform" "${tools[@]}" ${args[@]+"${args[@]}"}
+    fi
     search="$top"
 fi
 

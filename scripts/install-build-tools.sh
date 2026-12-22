@@ -22,7 +22,7 @@ for try in 1 2 3; do
 done
 
 dev="libgl-dev libegl-dev libgles-dev libglu1-mesa-dev libvulkan-dev zlib1g-dev"
-pkgs="ca-certificates git make file bc python3 curl wget xz-utils zip unzip xxd patch
+pkgs="ca-certificates git make file bc python3 curl wget xz-utils zip unzip xxd bsdextrautils patch
       python3-pip ninja-build pkg-config nasm yasm autoconf automake libtool gettext glslang-tools
       gcc g++ gcc-12 g++-12
       gcc-aarch64-linux-gnu g++-aarch64-linux-gnu gcc-12-aarch64-linux-gnu g++-12-aarch64-linux-gnu
