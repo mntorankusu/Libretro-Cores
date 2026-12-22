@@ -103,8 +103,14 @@ jobs:
               if [ "$rc" = 124 ]; then
                 why="took longer than ${{ matrix.minutes }} minutes"
               else
-                why=$(grep -m1 -E '(error|Error)[: ]|No rule to make|undefined reference|cannot find -l|not found|needs libraries|is not "|did not make|does not export|CMake Error|No such file' "$log" | cut -c1-300 || true)
-                [ -n "$why" ] || why=$(grep -v '^\s*$' "$log" | tail -n 1 | cut -c1-300 || true)
+                # The first line that says what went wrong: a compiler or linker error before anything vaguer.
+                why=
+                for pat in 'fatal error|error:|CMake Error|undefined reference|cannot find -l|No rule to make' \
+                           'needs libraries|is not "|did not make|does not export|empty \(|Error [0-9]|not found|No such file'; do
+                  why=$(grep -m1 -E "$pat" "$log" | sed 's/^[[:space:]]*//' | cut -c1-300 || true)
+                  if [ -n "$why" ]; then break; fi
+                done
+                [ -n "$why" ] || why=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1 | cut -c1-300 || true)
               fi
               { echo "failed: $why"; tail -n 60 "$log"; } > "results/${{ matrix.core }}_$p.txt"
               rm -f dist/${{ matrix.core }}_libretro-$p.*
